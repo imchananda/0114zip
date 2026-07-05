@@ -19,10 +19,12 @@ import { mainSpacerClassForDock } from '@/lib/floating-artist-config';
 import { HeroBanner } from '@/components/hero/HeroBanner';
 import { ViewState, ContentItem } from '@/types';
 import { useLocale } from 'next-intl';
+import { HomeArtistProfile, HomeContentItem } from '@/lib/homepage-data';
 
 interface ArtistTabsProps {
   slug: ViewState;
   allContent: ContentItem[];
+  profiles: Record<string, HomeArtistProfile>;
 }
 
 // ─── Banner config per artist ───────────────────────────────────
@@ -74,7 +76,7 @@ const ARTIST_CONFIG: Record<ViewState, {
   },
 };
 
-export function ArtistTabs({ slug, allContent }: ArtistTabsProps) {
+export function ArtistTabs({ slug, allContent, profiles }: ArtistTabsProps) {
   const locale = useLocale();
   const config = ARTIST_CONFIG[slug];
   const floatingCfg = useFloatingArtistSelectorConfig();
@@ -82,7 +84,7 @@ export function ArtistTabs({ slug, allContent }: ArtistTabsProps) {
   const artistMainPadding = showFloatingArtist ? mainSpacerClassForDock(floatingCfg.dock) : 'pb-20';
   
   const TABS = [
-    { id: 'profile',    label: 'Profile',    icon: '📋', component: ProfileSection },
+    { id: 'profile',    label: 'Profile',    icon: '📋', component: () => <ProfileSection profiles={profiles} allContent={allContent as unknown as HomeContentItem[]} /> },
     { id: 'schedule',   label: 'Schedule',   icon: '📅', component: SchedulePreview },
     { id: 'works',      label: 'Works',      icon: '🎬', component: () => <ContentSectionClient initialContent={allContent} /> },
     { id: 'stats',      label: 'Stats',      icon: '📊', component: LiveDashboard },
@@ -92,7 +94,7 @@ export function ArtistTabs({ slug, allContent }: ArtistTabsProps) {
 
   const [activeTab, setActiveTab] = useState<typeof TABS[number]['id']>('profile');
   
-  const ActiveComponent = TABS.find((t) => t.id === activeTab)?.component || ProfileSection;
+  const ActiveComponent = TABS.find((t) => t.id === activeTab)?.component || (() => <ProfileSection profiles={profiles} allContent={allContent as unknown as HomeContentItem[]} />);
 
   return (
     <ViewStateProvider initialState={slug}>

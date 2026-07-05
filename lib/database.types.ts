@@ -52,6 +52,7 @@ export type Database = {
           birth_place_th: string | null
           education: string | null
           education_th: string | null
+          facebook: string | null
           full_name: string | null
           full_name_th: string | null
           id: string
@@ -59,8 +60,10 @@ export type Database = {
           nickname: string | null
           nickname_th: string | null
           photo_url: string | null
+          tiktok: string | null
           twitter: string | null
           updated_at: string | null
+          weibo: string | null
         }
         Insert: {
           birth_date?: string | null
@@ -69,6 +72,7 @@ export type Database = {
           birth_place_th?: string | null
           education?: string | null
           education_th?: string | null
+          facebook?: string | null
           full_name?: string | null
           full_name_th?: string | null
           id: string
@@ -76,8 +80,10 @@ export type Database = {
           nickname?: string | null
           nickname_th?: string | null
           photo_url?: string | null
+          tiktok?: string | null
           twitter?: string | null
           updated_at?: string | null
+          weibo?: string | null
         }
         Update: {
           birth_date?: string | null
@@ -86,6 +92,7 @@ export type Database = {
           birth_place_th?: string | null
           education?: string | null
           education_th?: string | null
+          facebook?: string | null
           full_name?: string | null
           full_name_th?: string | null
           id?: string
@@ -93,8 +100,10 @@ export type Database = {
           nickname?: string | null
           nickname_th?: string | null
           photo_url?: string | null
+          tiktok?: string | null
           twitter?: string | null
           updated_at?: string | null
+          weibo?: string | null
         }
         Relationships: []
       }

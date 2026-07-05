@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { ContentItem, Platform, ViewState } from '@/types';
 import { supabase } from '@/lib/supabase';
 import { ArtistTabs } from '@/components/artist/ArtistTabs';
+import { fetchProfiles } from '@/lib/data/home';
 
 const VALID_SLUGS: ViewState[] = ['namtan', 'film', 'both', 'lunar'];
 
@@ -58,14 +59,19 @@ export default async function ArtistPage({
     notFound();
   }
 
-  // Fetch content server-side from Supabase
-  const { data } = await supabase
-    .from('content_items')
-    .select('*')
-    .eq('visible', true)
-    .not('content_type', 'in', '(magazine,award)')
-    .order('sort_order', { ascending: true })
-    .order('year', { ascending: false }) as { data: ContentRow[] | null };
+  // Fetch content and profiles server-side in parallel
+  const [contentRes, profiles] = await Promise.all([
+    supabase
+      .from('content_items')
+      .select('*')
+      .eq('visible', true)
+      .not('content_type', 'in', '(magazine,award)')
+      .order('sort_order', { ascending: true })
+      .order('year', { ascending: false }),
+    fetchProfiles()
+  ]);
+
+  const { data } = contentRes as { data: ContentRow[] | null };
 
   const allContent: ContentItem[] = (data ?? []).map((d) => {
     const contentType = normalizeContentType(d.content_type);
@@ -109,6 +115,7 @@ export default async function ArtistPage({
     <ArtistTabs 
       slug={slug} 
       allContent={allContent} 
+      profiles={profiles}
     />
   );
 }

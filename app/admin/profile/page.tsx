@@ -17,13 +17,11 @@ interface ActorProfile {
   birth_place_th: string;
   education: string;
   education_th: string;
-  tagline: string;
-  tagline_th: string;
-  description: string;
-  description_th: string;
   instagram: string;
   twitter: string;
   tiktok: string;
+  weibo: string;
+  facebook: string;
   photo_url?: string | null;
 }
 
@@ -40,13 +38,11 @@ const DEFAULT_PROFILES: ActorProfile[] = [
     birth_place_th: 'กรุงเทพมหานคร ประเทศไทย',
     education: 'Srinakharinwirot University (Faculty of Fine Arts)',
     education_th: 'มหาวิทยาลัยศรีนครินทรวิโรฒ (คณะศิลปกรรมศาสตร์)',
-    tagline: 'A gentle soul with endless passion, bringing warmth and smiles to everyone.',
-    tagline_th: 'จิตวิญญาณอันอ่อนโยน เปี่ยมด้วยความหลงใหล นำพาความอบอุ่นและรอยยิ้มสู่ทุกคน',
-    description: 'Deeply Felt. Perfectly Portrayed.',
-    description_th: 'เข้าถึงทุกความรู้สึก ลึกซึ้งทุกตัวตน',
     instagram: 'namtan.tipnaree',
     twitter: 'NamtanTipnaree',
     tiktok: 'namtantipnaree',
+    weibo: '',
+    facebook: '',
   },
   {
     id: 'film',
@@ -60,13 +56,11 @@ const DEFAULT_PROFILES: ActorProfile[] = [
     birth_place_th: 'กรุงเทพมหานคร ประเทศไทย',
     education: 'King Mongkut\'s University of Technology Thonburi',
     education_th: 'มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าธนบุรี',
-    tagline: 'A bright spirit full of energy, inspiring everyone with her creativity and positivity.',
-    tagline_th: 'จิตวิญญาณที่สดใส เปี่ยมด้วยพลัง สร้างแรงบันดาลใจให้ทุกคนด้วยความคิดสร้างสรรค์และพลังบวก',
-    description: 'Rising star with versatile talent.',
-    description_th: 'ดาวรุ่งพุ่งแรงแห่ง GMMTV',
     instagram: 'fr.racha',
     twitter: 'filmrachanun',
     tiktok: 'fr.racha99',
+    weibo: '',
+    facebook: '',
   }
 ];
 
@@ -148,8 +142,6 @@ export default function AdminProfilePage() {
             </div>
 
             <div className="p-5 space-y-4">
-              <InfoRow label="แท็กไลน์" value={profile.tagline_th || profile.tagline} />
-              <InfoRow label="คำอธิบาย" value={profile.description_th || profile.description} />
               <InfoRow label="วันเกิด" value={`${profile.birth_date_th} (${profile.birth_date})`} />
               <InfoRow label="สถานที่เกิด" value={profile.birth_place_th} />
               <InfoRow label="การศึกษา" value={profile.education_th} />
@@ -163,6 +155,12 @@ export default function AdminProfilePage() {
                 )}
                 {profile.tiktok && (
                   <span className="text-[var(--color-text-secondary)]">🎵 TikTok: @{profile.tiktok}</span>
+                )}
+                {profile.weibo && (
+                  <span className="text-[var(--color-text-secondary)]">🇨🇳 Weibo: {profile.weibo}</span>
+                )}
+                {profile.facebook && (
+                  <span className="text-[var(--color-text-secondary)]">📘 FB: {profile.facebook}</span>
                 )}
               </div>
 
@@ -317,75 +315,57 @@ function EditProfileModal({ profile, onClose, onSave, saving, _supabase }: {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <SectionTitle>ชื่อหลัก</SectionTitle>
-          <Field label="ชื่อเล่น (EN)">
-             <input value={form.nickname} onChange={(e) => setForm(f => ({ ...f, nickname: e.target.value }))} className="input-field" />
-          </Field>
-          <Field label="ชื่อเล่น (TH)">
-             <input value={form.nickname_th} onChange={(e) => setForm(f => ({ ...f, nickname_th: e.target.value }))} className="input-field" />
-          </Field>
-          
-          <SectionTitle>ชื่อจริง</SectionTitle>
-          <Field label="ชื่อ-สกุล (EN)">
-             <input value={form.full_name} onChange={(e) => setForm(f => ({ ...f, full_name: e.target.value }))} className="input-field" />
-          </Field>
-          <Field label="ชื่อ-สกุล (TH)">
-             <input value={form.full_name_th} onChange={(e) => setForm(f => ({ ...f, full_name_th: e.target.value }))} className="input-field" />
-          </Field>
-
-          <SectionTitle>แท็กไลน์ & คำอธิบาย (แสดงบนการ์ดโปรไฟล์)</SectionTitle>
-          <Field label="แท็กไลน์ (EN)">
-             <textarea value={form.tagline} onChange={(e) => setForm(f => ({ ...f, tagline: e.target.value }))} className="input-field min-h-[60px]" placeholder="A gentle soul with endless passion..." />
-          </Field>
-          <Field label="แท็กไลน์ (TH)">
-             <textarea value={form.tagline_th} onChange={(e) => setForm(f => ({ ...f, tagline_th: e.target.value }))} className="input-field min-h-[60px]" placeholder="จิตวิญญาณอันอ่อนโยน..." />
-          </Field>
-          <Field label="คำอธิบาย (EN)">
-             <textarea value={form.description} onChange={(e) => setForm(f => ({ ...f, description: e.target.value }))} className="input-field min-h-[60px]" placeholder="Deeply Felt. Perfectly Portrayed." />
-          </Field>
-          <Field label="คำอธิบาย (TH)">
-             <textarea value={form.description_th} onChange={(e) => setForm(f => ({ ...f, description_th: e.target.value }))} className="input-field min-h-[60px]" placeholder="เข้าถึงทุกความรู้สึก..." />
-          </Field>
-
           <SectionTitle>วันเกิด / สถานที่เกิด</SectionTitle>
           <Field label="วันเกิด (EN)">
-             <input value={form.birth_date} onChange={(e) => setForm(f => ({ ...f, birth_date: e.target.value }))} className="input-field" />
+             <input value={form.birth_date || ''} onChange={(e) => setForm(f => ({ ...f, birth_date: e.target.value }))} className="input-field" />
           </Field>
           <Field label="วันเกิด (TH)">
-             <input value={form.birth_date_th} onChange={(e) => setForm(f => ({ ...f, birth_date_th: e.target.value }))} className="input-field" />
+             <input value={form.birth_date_th || ''} onChange={(e) => setForm(f => ({ ...f, birth_date_th: e.target.value }))} className="input-field" />
           </Field>
           <Field label="สถานที่เกิด (EN)">
-             <input value={form.birth_place} onChange={(e) => setForm(f => ({ ...f, birth_place: e.target.value }))} className="input-field" />
+             <input value={form.birth_place || ''} onChange={(e) => setForm(f => ({ ...f, birth_place: e.target.value }))} className="input-field" />
           </Field>
           <Field label="สถานที่เกิด (TH)">
-             <input value={form.birth_place_th} onChange={(e) => setForm(f => ({ ...f, birth_place_th: e.target.value }))} className="input-field" />
+             <input value={form.birth_place_th || ''} onChange={(e) => setForm(f => ({ ...f, birth_place_th: e.target.value }))} className="input-field" />
           </Field>
 
           <SectionTitle>การศึกษา</SectionTitle>
           <Field label="ประวัติการศึกษา (EN)">
-             <textarea value={form.education} onChange={(e) => setForm(f => ({ ...f, education: e.target.value }))} className="input-field min-h-[60px]" />
+             <textarea value={form.education || ''} onChange={(e) => setForm(f => ({ ...f, education: e.target.value }))} className="input-field min-h-[60px]" />
           </Field>
           <Field label="ประวัติการศึกษา (TH)">
-             <textarea value={form.education_th} onChange={(e) => setForm(f => ({ ...f, education_th: e.target.value }))} className="input-field min-h-[60px]" />
+             <textarea value={form.education_th || ''} onChange={(e) => setForm(f => ({ ...f, education_th: e.target.value }))} className="input-field min-h-[60px]" />
           </Field>
 
           <SectionTitle>Social Media</SectionTitle>
           <Field label="Instagram (ID/Username)">
              <div className="flex">
                <span className="px-3 py-2 bg-black/40 border border-t-[var(--color-border)] border-b-[var(--color-border)] border-l-[var(--color-border)] rounded-l-lg text-[var(--color-text-muted)] text-sm">@</span>
-               <input value={form.instagram} onChange={(e) => setForm(f => ({ ...f, instagram: e.target.value }))} className="input-field !rounded-l-none !border-l-0" />
+               <input value={form.instagram || ''} onChange={(e) => setForm(f => ({ ...f, instagram: e.target.value }))} className="input-field !rounded-l-none !border-l-0" />
              </div>
           </Field>
           <Field label="X / Twitter (ID/Username)">
              <div className="flex">
                <span className="px-3 py-2 bg-black/40 border border-t-[var(--color-border)] border-b-[var(--color-border)] border-l-[var(--color-border)] rounded-l-lg text-[var(--color-text-muted)] text-sm">@</span>
-               <input value={form.twitter} onChange={(e) => setForm(f => ({ ...f, twitter: e.target.value }))} className="input-field !rounded-l-none !border-l-0" />
+               <input value={form.twitter || ''} onChange={(e) => setForm(f => ({ ...f, twitter: e.target.value }))} className="input-field !rounded-l-none !border-l-0" />
              </div>
           </Field>
           <Field label="TikTok (ID/Username)">
              <div className="flex">
                <span className="px-3 py-2 bg-black/40 border border-t-[var(--color-border)] border-b-[var(--color-border)] border-l-[var(--color-border)] rounded-l-lg text-[var(--color-text-muted)] text-sm">@</span>
-               <input value={form.tiktok} onChange={(e) => setForm(f => ({ ...f, tiktok: e.target.value }))} className="input-field !rounded-l-none !border-l-0" />
+               <input value={form.tiktok || ''} onChange={(e) => setForm(f => ({ ...f, tiktok: e.target.value }))} className="input-field !rounded-l-none !border-l-0" />
+             </div>
+          </Field>
+          <Field label="Weibo (ID/Username/Link)">
+             <div className="flex">
+               <span className="px-3 py-2 bg-black/40 border border-t-[var(--color-border)] border-b-[var(--color-border)] border-l-[var(--color-border)] rounded-l-lg text-[var(--color-text-muted)] text-sm">🇨🇳</span>
+               <input value={form.weibo || ''} onChange={(e) => setForm(f => ({ ...f, weibo: e.target.value }))} className="input-field !rounded-l-none !border-l-0" placeholder="Username หรือ Link โปรไฟล์" />
+             </div>
+          </Field>
+          <Field label="Facebook (ID/Username/Link)">
+             <div className="flex">
+               <span className="px-3 py-2 bg-black/40 border border-t-[var(--color-border)] border-b-[var(--color-border)] border-l-[var(--color-border)] rounded-l-lg text-[var(--color-text-muted)] text-sm">📘</span>
+               <input value={form.facebook || ''} onChange={(e) => setForm(f => ({ ...f, facebook: e.target.value }))} className="input-field !rounded-l-none !border-l-0" placeholder="Username หรือ Link โปรไฟล์" />
              </div>
           </Field>
         </div>

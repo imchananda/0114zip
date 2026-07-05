@@ -128,8 +128,7 @@ function ArtistSplitPanel({
       : ((profile[enK] as string) || '');
   };
 
-  const desc =
-    loc('tagline', 'tagline_th') || loc('description', 'description_th') || loc('full_name', 'full_name_th');
+  const desc = loc('full_name', 'full_name_th');
 
   const ig = snap.instagram ?? 0;
   const x = snap.x ?? snap.twitter ?? 0;

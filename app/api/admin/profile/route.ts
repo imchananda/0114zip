@@ -29,7 +29,7 @@ export async function PUT(req: NextRequest) {
     const allowedKeys = [
       'id', 'nickname', 'nickname_th', 'full_name', 'full_name_th',
       'birth_date', 'birth_date_th', 'birth_place', 'birth_place_th',
-      'education', 'education_th', 'instagram', 'twitter', 'photo_url'
+      'education', 'education_th', 'instagram', 'twitter', 'tiktok', 'weibo', 'facebook', 'photo_url'
     ];
 
     const sanitizedBody: Record<string, unknown> = {};

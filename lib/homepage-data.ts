@@ -74,13 +74,11 @@ export interface HomeArtistProfile {
   birth_place_th?: string;
   education?: string;
   education_th?: string;
-  tagline?: string;
-  tagline_th?: string;
-  description?: string;
-  description_th?: string;
   instagram?: string;
   twitter?: string;
   tiktok?: string;
+  weibo?: string;
+  facebook?: string;
   photo_url?: string | null;
 }
 
