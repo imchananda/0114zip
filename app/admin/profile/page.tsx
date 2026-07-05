@@ -69,7 +69,6 @@ export default function AdminProfilePage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState('');
-  const supabase = createSupabaseBrowser();
 
   useEffect(() => {
     fetch('/api/admin/profile')
@@ -199,12 +198,11 @@ function InfoRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-function EditProfileModal({ profile, onClose, onSave, saving, _supabase }: {
+function EditProfileModal({ profile, onClose, onSave, saving }: {
   profile: ActorProfile;
   onClose: () => void;
   onSave: (p: ActorProfile) => void;
   saving: boolean;
-  _supabase?: ReturnType<typeof createSupabaseBrowser>;
 }) {
   const [form, setForm] = useState({ ...profile });
   const [photoFile, setPhotoFile] = useState<File | null>(null);

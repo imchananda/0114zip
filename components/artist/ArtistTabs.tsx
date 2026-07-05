@@ -84,17 +84,15 @@ export function ArtistTabs({ slug, allContent, profiles }: ArtistTabsProps) {
   const artistMainPadding = showFloatingArtist ? mainSpacerClassForDock(floatingCfg.dock) : 'pb-20';
   
   const TABS = [
-    { id: 'profile',    label: 'Profile',    icon: '📋', component: () => <ProfileSection profiles={profiles} allContent={allContent as unknown as HomeContentItem[]} /> },
-    { id: 'schedule',   label: 'Schedule',   icon: '📅', component: SchedulePreview },
-    { id: 'works',      label: 'Works',      icon: '🎬', component: () => <ContentSectionClient initialContent={allContent} /> },
-    { id: 'stats',      label: 'Stats',      icon: '📊', component: LiveDashboard },
-    { id: 'awards',     label: 'Awards',     icon: '🏆', component: AwardsPreview },
-    { id: 'timeline',   label: 'Timeline',   icon: '📖', component: TimelineSection },
+    { id: 'profile',    label: 'Profile',    icon: '📋' },
+    { id: 'schedule',   label: 'Schedule',   icon: '📅' },
+    { id: 'works',      label: 'Works',      icon: '🎬' },
+    { id: 'stats',      label: 'Stats',      icon: '📊' },
+    { id: 'awards',     label: 'Awards',     icon: '🏆' },
+    { id: 'timeline',   label: 'Timeline',   icon: '📖' },
   ] as const;
 
   const [activeTab, setActiveTab] = useState<typeof TABS[number]['id']>('profile');
-  
-  const ActiveComponent = TABS.find((t) => t.id === activeTab)?.component || (() => <ProfileSection profiles={profiles} allContent={allContent as unknown as HomeContentItem[]} />);
 
   return (
     <ViewStateProvider initialState={slug}>
@@ -195,7 +193,12 @@ export function ArtistTabs({ slug, allContent, profiles }: ArtistTabsProps) {
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.3 }}
             >
-              <ActiveComponent />
+              {activeTab === 'profile' && <ProfileSection profiles={profiles} allContent={allContent as unknown as HomeContentItem[]} />}
+              {activeTab === 'schedule' && <SchedulePreview />}
+              {activeTab === 'works' && <ContentSectionClient initialContent={allContent} />}
+              {activeTab === 'stats' && <LiveDashboard />}
+              {activeTab === 'awards' && <AwardsPreview />}
+              {activeTab === 'timeline' && <TimelineSection />}
             </motion.div>
           </AnimatePresence>
         </main>
