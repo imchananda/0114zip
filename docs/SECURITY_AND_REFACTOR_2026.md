@@ -23,6 +23,11 @@
   - Refactored `app/admin/layout.tsx`, `components/admin/AdminSidebar.tsx`, and `app/admin/dashboard/page.tsx` with `lucide-react` icons, design tokens, parallel `Promise.allSettled` fetching, and non-blocking toast notifications.
   - Reorganized `AdminSidebar` into 4 domain pillars (`1. ภาพรวม`, `2. ศิลปิน & สถิติ`, `3. คลังผลงาน & ตารางงาน`, `4. คอมมูนิตี้ & ระบบ`), unified Social Stats routes with `SocialStatsTabs`, added a Schedule Source Hub banner in `app/admin/schedule/page.tsx`, and expanded `ADMIN_CONTENT_TYPES` (`series`, `film`, `variety`, `music`, `commercial`) across `lib/content-constants.ts`, `lib/schedule/aggregate.ts`, `app/admin/content/page.tsx`, and `app/[locale]/works/page.tsx`.
 
+- **Modern Stack Upgrade (Level 2)**:
+  - Upgraded **Next.js** to `^16.4.6` (Turbopack), **React / React DOM** to `^19.3.1`, **eslint-config-next** to `^16.4.6`, and **Tailwind CSS** to `^4` (`@tailwindcss/postcss` + `@import "tailwindcss"` + `@config "../tailwind.config.ts"` in `app/globals.css`).
+  - Installed `react-is` (for Recharts compatibility on React 19) and `zod`; removed unused `bcryptjs`, `@types/bcryptjs`, and `jose`.
+  - Updated `useRef` initializers for React 19 (`app/[locale]/works/page.tsx`) and `revalidateTag(tag, 'max')` signatures for Next.js 16 (`app/admin/actions.ts`, `app/api/admin/revalidate/route.ts`, `app/api/admin/settings/route.ts`).
+
 ## 2. Deployment Guide
 1. **Run SQL Migration in Supabase**:
    - Open Supabase Dashboard → SQL Editor → run `supabase/migration_security_rls_2026.sql`.

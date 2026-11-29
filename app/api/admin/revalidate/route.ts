@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
 
     // 2. สั่งล้าง Cache (On-Demand Revalidation)
     if (tag) {
-      revalidateTag(tag);
+      revalidateTag(tag, 'max');
       return NextResponse.json({ revalidated: true, tag, now: Date.now() });
     }
 

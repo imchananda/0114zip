@@ -78,10 +78,10 @@ export async function PUT(req: NextRequest) {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
   // Invalidate settings caches instantly
-  revalidateTag('settings');
+  revalidateTag('settings', 'max');
 
   if ('scheduleSources' in body) {
-    revalidateTag('schedule');
+    revalidateTag('schedule', 'max');
   }
 
   return NextResponse.json({ success: true });

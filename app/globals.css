@@ -10,9 +10,10 @@
 /* Fonts
    - All fonts loaded via next/font/google in app/layout.tsx (zero render-blocking @import)
 */
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@config "../tailwind.config.ts";
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant light (&:where(.light, .light *));
 
 /* ============================================================
    CSS Custom Properties — theme-aware tokens

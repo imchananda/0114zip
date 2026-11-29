@@ -66,7 +66,7 @@ export default function WorksPage() {
   const [sort, setSort] = useState<SortKey>('year_desc');
   const [showFilters, setShowFilters] = useState(false);
 
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>();
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => {
     debounceRef.current = setTimeout(() => { setDebouncedSearch(search); }, 300);
     return () => clearTimeout(debounceRef.current);
