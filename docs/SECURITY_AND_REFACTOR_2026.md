@@ -21,7 +21,7 @@
   - Moved `Fraunces` and `Plus_Jakarta_Sans` from render-blocking CSS `@import` in `app/globals.css` to `next/font/google` in `app/layout.tsx`.
   - Fixed `app/[locale]/community/page.tsx` to use `@/i18n/routing` `Link` and atomic likes.
   - Refactored `app/admin/layout.tsx`, `components/admin/AdminSidebar.tsx`, and `app/admin/dashboard/page.tsx` with `lucide-react` icons, design tokens, parallel `Promise.allSettled` fetching, and non-blocking toast notifications.
-  - Reorganized `AdminSidebar` into 4 domain pillars (`1. ภาพรวม`, `2. ศิลปิน & สถิติ`, `3. คลังผลงาน & ตารางงาน`, `4. คอมมูนิตี้ & ระบบ`), unified Social Stats routes with `SocialStatsTabs`, and expanded `ADMIN_CONTENT_TYPES` (`series`, `film`, `variety`, `music`, `commercial`) across `lib/content-constants.ts`, `lib/schedule/aggregate.ts`, `app/admin/content/page.tsx`, and `app/[locale]/works/page.tsx`.
+  - Reorganized `AdminSidebar` into 4 domain pillars (`1. ภาพรวม`, `2. ศิลปิน & สถิติ`, `3. คลังผลงาน & ตารางงาน`, `4. คอมมูนิตี้ & ระบบ`), unified Social Stats routes with `SocialStatsTabs`, added a Schedule Source Hub banner in `app/admin/schedule/page.tsx`, and expanded `ADMIN_CONTENT_TYPES` (`series`, `film`, `variety`, `music`, `commercial`) across `lib/content-constants.ts`, `lib/schedule/aggregate.ts`, `app/admin/content/page.tsx`, and `app/[locale]/works/page.tsx`.
 
 ## 2. Deployment Guide
 1. **Run SQL Migration in Supabase**:
