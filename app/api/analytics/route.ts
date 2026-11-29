@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { rateLimitAPI } from '@/lib/ratelimit';
+import { parseJsonBody } from '@/lib/validators/common';
+import { analyticsSchema } from '@/lib/validators/auth';
 
 // POST /api/analytics — log a page view
 export async function POST(req: NextRequest) {
@@ -11,11 +13,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
   }
 
+  const parsed = await parseJsonBody(req, analyticsSchema);
+  if (parsed.errorResponse) return parsed.errorResponse;
+
   try {
-    const { path } = await req.json();
-    if (typeof path !== 'string' || !path.trim() || path.length > 500) {
-      return NextResponse.json({ error: 'Invalid path' }, { status: 400 });
-    }
+    const { path } = parsed.data;
 
     // Get country from Vercel/Cloudflare headers
     const country =

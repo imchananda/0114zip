@@ -27,6 +27,7 @@
   - Upgraded **Next.js** to `^16.4.6` (Turbopack), **React / React DOM** to `^19.3.1`, **eslint-config-next** to `^16.4.6`, and **Tailwind CSS** to `^4` (`@tailwindcss/postcss` + `@import "tailwindcss"` + `@config "../tailwind.config.ts"` in `app/globals.css`).
   - Installed `react-is` (for Recharts compatibility on React 19) and `zod`; removed unused `bcryptjs`, `@types/bcryptjs`, and `jose`.
   - Updated `useRef` initializers for React 19 (`app/[locale]/works/page.tsx`) and `revalidateTag(tag, 'max')` signatures for Next.js 16 (`app/admin/actions.ts`, `app/api/admin/revalidate/route.ts`, `app/api/admin/settings/route.ts`).
+  - Added Clean DAL (`lib/dal/users.ts`), Zod validation layer (`lib/validators/common.ts`, `lib/validators/auth.ts`), unit tests (`lib/validators/auth.test.ts`), and GitHub Actions CI (`.github/workflows/ci.yml`).
 
 ## 2. Deployment Guide
 1. **Run SQL Migration in Supabase**:

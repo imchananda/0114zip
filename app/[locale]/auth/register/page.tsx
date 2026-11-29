@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import { Link, useRouter } from '@/i18n/routing';
 import { useAuth } from '@/context/AuthContext';
 import { useTranslations } from 'next-intl';
-import { ArrowLeft, AtSign, Lock, User, UserPlus, ChevronRight, PartyPopper, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, AtSign, Lock, User, UserPlus, PartyPopper, ShieldCheck } from 'lucide-react';
 import { TurnstileWidget } from '@/components/auth/TurnstileWidget';
 
 export default function RegisterPage() {

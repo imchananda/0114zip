@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import { Link, useRouter } from '@/i18n/routing';
 import { useAuth } from '@/context/AuthContext';
 import { useTranslations } from 'next-intl';
-import { ArrowLeft, User, Lock, LogIn, ChevronRight } from 'lucide-react';
+import { ArrowLeft, User, Lock, LogIn } from 'lucide-react';
 
 export default function LoginPage() {
   const t = useTranslations('auth');

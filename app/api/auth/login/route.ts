@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { createSupabaseServer, getAdminClient } from '@/lib/supabase';
 import { rateLimitAuth } from '@/lib/ratelimit';
+import { parseJsonBody } from '@/lib/validators/common';
+import { loginSchema } from '@/lib/validators/auth';
+import { findUserIdByUsername } from '@/lib/dal/users';
 
 export async function POST(req: NextRequest) {
   const ip =
@@ -17,33 +20,21 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const parsed = await parseJsonBody(req, loginSchema);
+  if (parsed.errorResponse) return parsed.errorResponse;
+
+  const { identifier, password } = parsed.data;
+
   try {
-    const body = await req.json();
-    const rawIdentifier = typeof body.identifier === 'string' ? body.identifier.trim() : '';
-    const password = typeof body.password === 'string' ? body.password : '';
+    let emailToAuth = identifier;
 
-    if (!rawIdentifier || !password) {
-      return NextResponse.json(
-        { error: 'Please enter your username and password.' },
-        { status: 400 }
-      );
-    }
+    if (!identifier.includes('@')) {
+      const normalizedUsername = identifier.toLowerCase();
+      const userId = await findUserIdByUsername(normalizedUsername);
 
-    let emailToAuth = rawIdentifier;
-
-    if (!rawIdentifier.includes('@')) {
-      const normalizedUsername = rawIdentifier.toLowerCase();
-      const admin = getAdminClient();
-
-      // Look up user by username in public.users to support both synthetic and real-email accounts (e.g. admins)
-      const { data: userRow } = await admin
-        .from('users')
-        .select('id')
-        .ilike('username', normalizedUsername)
-        .maybeSingle();
-
-      if (userRow?.id) {
-        const { data: authUserData } = await admin.auth.admin.getUserById(userRow.id);
+      if (userId) {
+        const admin = getAdminClient();
+        const { data: authUserData } = await admin.auth.admin.getUserById(userId);
         emailToAuth = authUserData?.user?.email || `${normalizedUsername}@users.namtanfilm.local`;
       } else {
         emailToAuth = `${normalizedUsername}@users.namtanfilm.local`;

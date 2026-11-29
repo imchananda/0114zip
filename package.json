@@ -13,6 +13,7 @@
     "start": "next start",
     "lint": "eslint .",
     "perf:home": "node scripts/measure-home-perf.mjs",
+    "test": "vitest run lib",
     "test:hero": "vitest run lib/hero-renderer.test.ts",
     "qa:hero:static": "node scripts/hero-qa/run-static.mjs",
     "qa:hero:e2e": "playwright test -c playwright.hero.config.ts",

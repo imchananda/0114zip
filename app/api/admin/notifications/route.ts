@@ -1,24 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminClient } from '@/lib/supabase';
 import { verifyAdmin } from '@/lib/auth';
+import { parseJsonBody } from '@/lib/validators/common';
+import { broadcastNotificationSchema } from '@/lib/validators/auth';
 
 type UserRow = { id: string };
-
-function sanitizeNotificationLink(raw: unknown): string | null {
-  if (typeof raw !== 'string') return null;
-  const trimmed = raw.trim();
-  if (!trimmed) return null;
-  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
-      return parsed.toString();
-    }
-  } catch {
-    return null;
-  }
-  return null;
-}
 
 // GET /api/admin/notifications — fetch recent broadcast history
 export async function GET(req: NextRequest) {
@@ -60,18 +46,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const payload = await req.json();
-    const title = typeof payload.title === 'string' ? payload.title.trim() : '';
-    const type = typeof payload.type === 'string' ? payload.type.trim() : '';
-    const body = typeof payload.body === 'string' ? payload.body.trim() : null;
-    const link = sanitizeNotificationLink(payload.link);
-
-    if (!title || !type) {
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
-    }
-    if (title.length > 200 || (body && body.length > 1000)) {
-      return NextResponse.json({ error: 'Title or body exceeds maximum length' }, { status: 400 });
-    }
+    const parsed = await parseJsonBody(req, broadcastNotificationSchema);
+    if (parsed.errorResponse) return parsed.errorResponse;
+    const { title, type, body, link } = parsed.data;
 
     const adminClient = getAdminClient();
 

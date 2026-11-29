@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { createSupabaseBrowser } from '@/lib/supabase';
+import { PUBLIC_USER_COLUMNS } from '@/lib/dal/users';
 import type { AuthChangeEvent, Session, Subscription, User } from '@supabase/supabase-js';
 
 interface UserProfile {
@@ -42,7 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const { data, error } = await supabase
         .from('users')
-        .select('id, username, display_name, avatar_url, banner_url, role, points, level, badges, bio, fandom_since, created_at')
+        .select(PUBLIC_USER_COLUMNS)
         .eq('id', userId)
         .single();
       
