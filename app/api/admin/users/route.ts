@@ -10,7 +10,8 @@ export async function GET(req: NextRequest) {
   }
 
   const admin = getAdminClient();
-  const search = req.nextUrl.searchParams.get('search') || '';
+  const rawSearch = req.nextUrl.searchParams.get('search') || '';
+  const search = rawSearch.replace(/[(),*%\\]/g, '').trim();
   const role = req.nextUrl.searchParams.get('role') || '';
   const page = parseInt(req.nextUrl.searchParams.get('page') || '1');
   const limit = parseInt(req.nextUrl.searchParams.get('limit') || '20');

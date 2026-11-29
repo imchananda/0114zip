@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidateTag, revalidatePath } from 'next/cache';
+import { timingSafeEqual } from 'crypto';
 
 type RevalidateBody = {
   tag?: string;
@@ -7,20 +8,25 @@ type RevalidateBody = {
   type?: 'page' | 'layout';
 };
 
+function safeCompare(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return timingSafeEqual(bufA, bufB);
+}
+
 export async function POST(request: NextRequest) {
   try {
     // 1. ตรวจสอบสิทธิ์ (Admin Only)
-    // สามารถใช้ Service Role Key เป็น Secret Key ในการยืนยันตัวตนได้
     const authHeader = request.headers.get('authorization');
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    
+
     if (!serviceKey || serviceKey === 'YOUR_SERVICE_ROLE_KEY_HERE') {
       return NextResponse.json({ error: 'Service Role Key is not configured' }, { status: 500 });
     }
 
-    if (!authHeader || authHeader !== `Bearer ${serviceKey}`) {
-      // ตรวจสอบผ่าน Token หากเรียกจากหน้าบ้าน
-      // (ในตัวอย่างนี้ใช้ Service Key เพื่อความรัดกุมเวลาเรียกผ่าน Webhook)
+    const expected = `Bearer ${serviceKey}`;
+    if (!authHeader || !safeCompare(authHeader, expected)) {
       return NextResponse.json({ error: 'Unauthorized: Invalid Admin Secret' }, { status: 401 });
     }
 

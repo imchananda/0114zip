@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import type { ComponentType } from 'react';
 import Link from 'next/link';
-import { useAuth } from '@/context/AuthContext';
 import { Eye, FileText, Image as ImageIcon, BarChart3, ArrowRight, TrendingUp, Globe2, Layers } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -45,7 +44,6 @@ const PLATFORM_ICONS: Record<string, string> = {
 };
 
 export default function AdminDashboard() {
-  const { isSuperAdmin } = useAuth();
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
   const [content, setContent] = useState<ContentCount | null>(null);
   const [socialStats, setSocialStats] = useState<SocialStat[]>([]);
@@ -55,15 +53,22 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     const load = async () => {
+      const [analyticsRes, contentRes, socialRes, mediaRes] = await Promise.allSettled([
+        fetch(`/api/admin/analytics?days=${days}`),
+        fetch('/api/admin/content'),
+        fetch('/api/social-stats'),
+        fetch('/api/media'),
+      ]);
+
       try {
-        const analyticsRes = await fetch(`/api/admin/analytics?days=${days}`).catch(() => null);
-        if (analyticsRes?.ok) setAnalytics(await analyticsRes.json());
+        if (analyticsRes.status === 'fulfilled' && analyticsRes.value.ok) {
+          setAnalytics(await analyticsRes.value.json());
+        }
       } catch {}
 
       try {
-        const contentRes = await fetch('/api/admin/content').catch(() => null);
-        if (contentRes?.ok) {
-          const contentData = await contentRes.json();
+        if (contentRes.status === 'fulfilled' && contentRes.value.ok) {
+          const contentData = await contentRes.value.json();
           if (Array.isArray(contentData)) {
             const counts: ContentCount = { total: contentData.length, series: 0, variety: 0, event: 0, magazine: 0, award: 0 };
             contentData.forEach((item) => {
@@ -76,24 +81,15 @@ export default function AdminDashboard() {
       } catch {}
 
       try {
-        const socialRes = await fetch('/api/social-stats').catch(() => null);
-        if (socialRes?.ok) {
-          const data = await socialRes.json();
+        if (socialRes.status === 'fulfilled' && socialRes.value.ok) {
+          const data = await socialRes.value.json();
           if (Array.isArray(data)) setSocialStats(data);
         }
       } catch {}
 
       try {
-        if (isSuperAdmin) {
-          const usersRes = await fetch('/api/admin/users?page=1&limit=1').catch(() => null);
-          if (usersRes?.ok) await usersRes.json();
-        }
-      } catch {}
-
-      try {
-        const galleryRes = await fetch('/api/gallery').catch(() => null);
-        if (galleryRes?.ok) {
-          const data = await galleryRes.json();
+        if (mediaRes.status === 'fulfilled' && mediaRes.value.ok) {
+          const data = await mediaRes.value.json();
           if (Array.isArray(data)) setGalleryCount(data.length);
         }
       } catch {}
@@ -102,7 +98,7 @@ export default function AdminDashboard() {
     };
 
     load();
-  }, [days, isSuperAdmin]);
+  }, [days]);
 
   if (loading) {
     return (
@@ -128,8 +124,8 @@ export default function AdminDashboard() {
         </div>
         <div className="flex items-center gap-3">
            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500" />
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-namtan-primary opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-namtan-primary" />
            </span>
            <span className="text-[10px] text-muted font-bold tracking-[0.3em] uppercase">Live Sync Active</span>
         </div>
@@ -139,8 +135,8 @@ export default function AdminDashboard() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <SummaryCard icon={Eye} label="Page Views" value={analytics?.totalViews?.toLocaleString() || '0'} trend={`${days}d span`} color="var(--namtan-teal)" />
         <SummaryCard icon={FileText} label="Content Pieces" value={String(content?.total || 0)} trend="Archive total" color="var(--film-gold)" />
-        <SummaryCard icon={ImageIcon} label="Gallery Photos" value={String(galleryCount || 0)} trend="Assets stored" color="#F06292" />
-        <SummaryCard icon={BarChart3} label="Total Followers" value={fmtK(totalFollowers)} trend={`${socialStats.length} platforms`} color="#8B5CF6" />
+        <SummaryCard icon={ImageIcon} label="Media Assets" value={String(galleryCount || 0)} trend="Assets stored" color="var(--namtan-teal-dark)" />
+        <SummaryCard icon={BarChart3} label="Total Followers" value={fmtK(totalFollowers)} trend={`${socialStats.length} platforms`} color="var(--film-gold-dark)" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

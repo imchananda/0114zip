@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminClient } from '@/lib/supabase';
 import { verifyAdmin } from '@/lib/auth';
+import { detectImageFromBuffer } from '@/lib/upload-validation';
 
 // POST /api/admin/upload — upload image to Supabase Storage
 export async function POST(req: NextRequest) {
@@ -13,28 +14,25 @@ export async function POST(req: NextRequest) {
     const file = formData.get('file') as File | null;
     if (!file) return NextResponse.json({ error: 'No file' }, { status: 400 });
 
-    // Validate type
-    const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-    if (!allowed.includes(file.type)) {
-      return NextResponse.json({ error: 'Invalid file type. Allowed: jpg, png, webp, gif' }, { status: 400 });
-    }
-
     // Max 5MB
     if (file.size > 5 * 1024 * 1024) {
       return NextResponse.json({ error: 'File too large (max 5MB)' }, { status: 400 });
     }
 
-    const admin = getAdminClient();
-    const ext = file.name.split('.').pop() || 'jpg';
-    const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-    const filePath = `uploads/${fileName}`;
-
     const buffer = Buffer.from(await file.arrayBuffer());
+    const detected = detectImageFromBuffer(buffer);
+    if (!detected) {
+      return NextResponse.json({ error: 'Invalid image signature. Allowed: jpg, png, webp, gif' }, { status: 400 });
+    }
+
+    const admin = getAdminClient();
+    const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${detected.ext}`;
+    const filePath = `uploads/${fileName}`;
 
     const { error: uploadError } = await admin.storage
       .from('content-images')
       .upload(filePath, buffer, {
-        contentType: file.type,
+        contentType: detected.mime,
         upsert: false,
       });
 

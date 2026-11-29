@@ -3,7 +3,6 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { createSupabaseBrowser } from '@/lib/supabase';
 
 interface ActorProfile {
   id: string; // 'namtan' | 'film'

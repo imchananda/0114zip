@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import { Link, useRouter } from '@/i18n/routing';
 import { useAuth } from '@/context/AuthContext';
 import { useTranslations } from 'next-intl';
-import { ArrowLeft, Mail, Lock, LogIn, ChevronRight } from 'lucide-react';
+import { ArrowLeft, User, Lock, LogIn, ChevronRight } from 'lucide-react';
 
 export default function LoginPage() {
   const t = useTranslations('auth');
@@ -75,16 +75,17 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-2">
-              <label className="text-[9px] font-bold uppercase tracking-widest text-muted ml-4">{t('emailLabel')}</label>
+              <label className="text-[9px] font-bold uppercase tracking-widest text-muted ml-4">{t('identifierLabel')}</label>
               <div className="relative group/input">
-                 <Mail className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted group-focus-within/input:text-accent transition-colors" />
+                 <User className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted group-focus-within/input:text-accent transition-colors" />
                  <input
-                   type="email"
+                   type="text"
                    value={email}
                    onChange={(e) => setEmail(e.target.value)}
                    data-testid="auth-email-input"
                    className="w-full bg-panel border border-theme/40 rounded-2xl py-4 pl-12 pr-6 text-primary focus:outline-none focus:border-accent/40 transition-all font-body text-sm"
-                   placeholder={t('emailPlaceholder')}
+                   placeholder={t('identifierPlaceholder')}
+                   autoComplete="username"
                    required
                    autoFocus
                  />

@@ -5,14 +5,16 @@ import { motion } from 'framer-motion';
 import { Link, useRouter } from '@/i18n/routing';
 import { useAuth } from '@/context/AuthContext';
 import { useTranslations } from 'next-intl';
-import { ArrowLeft, Mail, Lock, User, UserPlus, ChevronRight, PartyPopper, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, AtSign, Lock, User, UserPlus, ChevronRight, PartyPopper, ShieldCheck } from 'lucide-react';
+import { TurnstileWidget } from '@/components/auth/TurnstileWidget';
 
 export default function RegisterPage() {
   const t = useTranslations('auth');
   const [displayName, setDisplayName] = useState('');
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -21,6 +23,10 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!/^[a-zA-Z0-9_]{3,24}$/.test(username.trim())) {
+      setError(t('usernameInvalid'));
+      return;
+    }
     if (password.length < 6) {
       setError(t('passwordMinError'));
       return;
@@ -32,7 +38,7 @@ export default function RegisterPage() {
     setLoading(true);
     setError('');
 
-    const result = await signUp(email, password, displayName);
+    const result = await signUp(username.trim(), password, displayName.trim(), turnstileToken);
     if (result.error) {
       setError(result.error);
     } else {
@@ -124,18 +130,23 @@ export default function RegisterPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-[9px] font-bold uppercase tracking-widest text-muted ml-4">{t('emailLabel')}</label>
+              <label className="text-[9px] font-bold uppercase tracking-widest text-muted ml-4">{t('usernameLabel')}</label>
               <div className="relative group/input">
-                 <Mail className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted group-focus-within/input:text-accent transition-colors" />
+                 <AtSign className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted group-focus-within/input:text-accent transition-colors" />
                  <input
-                   type="email"
-                   value={email}
-                   onChange={(e) => setEmail(e.target.value)}
+                   type="text"
+                   value={username}
+                   onChange={(e) => setUsername(e.target.value)}
                    className="w-full bg-panel border border-theme/40 rounded-2xl py-4 pl-12 pr-6 text-primary focus:outline-none focus:border-accent/40 transition-all font-body text-sm"
-                   placeholder={t('emailPlaceholder')}
+                   placeholder={t('usernamePlaceholder')}
+                   pattern="^[a-zA-Z0-9_]{3,24}$"
+                   autoComplete="username"
                    required
                  />
               </div>
+              <p className="text-[9px] text-muted/50 ml-4 flex items-center gap-1.5">
+                <ShieldCheck className="w-3 h-3" /> {t('usernameHint')}
+              </p>
             </div>
 
             <div className="space-y-2">
@@ -172,6 +183,11 @@ export default function RegisterPage() {
                  />
               </div>
             </div>
+
+            <TurnstileWidget
+              onVerify={(token) => setTurnstileToken(token)}
+              onExpire={() => setTurnstileToken('')}
+            />
 
             {error && (
                <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-red-500 text-[10px] font-bold uppercase tracking-widest text-center py-2 bg-red-500/5 rounded-xl border border-red-500/10">

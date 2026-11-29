@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminClient, supabase } from '@/lib/supabase';
 import { verifyAdmin } from '@/lib/auth';
+import { detectImageFromBuffer } from '@/lib/upload-validation';
 
 export const revalidate = 300; // Cache for 5 minutes
 
@@ -71,30 +72,26 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid artistId. Expected "namtan" or "film"' }, { status: 400 });
     }
 
-    // Validate type
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-    if (!allowedTypes.includes(file.type)) {
-      return NextResponse.json({ error: 'Invalid file type. Allowed: jpg, png, webp, gif' }, { status: 400 });
-    }
-
     // Validate size (Max 5MB)
     if (file.size > 5 * 1024 * 1024) {
       return NextResponse.json({ error: 'File too large (max 5MB)' }, { status: 400 });
     }
 
-    const admin = getAdminClient();
-    const ext = file.name.split('.').pop() || 'jpg';
-    
-    // Deterministic Overwrite Naming to prevent duplicate and orphaned files in Supabase Storage
-    const filePath = `artists/${artistId}/profile_main.${ext}`;
-
     const buffer = Buffer.from(await file.arrayBuffer());
+    const detected = detectImageFromBuffer(buffer);
+    if (!detected) {
+      return NextResponse.json({ error: 'Invalid image signature. Allowed: jpg, png, webp, gif' }, { status: 400 });
+    }
+
+    const admin = getAdminClient();
+    // Deterministic Overwrite Naming to prevent duplicate and orphaned files in Supabase Storage
+    const filePath = `artists/${artistId}/profile_main.${detected.ext}`;
 
     // Upload to 'profiles' bucket with upsert enabled to overwrite previous images
     const { error: uploadError } = await admin.storage
       .from('profiles')
       .upload(filePath, buffer, {
-        contentType: file.type,
+        contentType: detected.mime,
         upsert: true,
       });
 

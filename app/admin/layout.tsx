@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { ShieldAlert, UserCheck, ArrowLeft, LogIn } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import AdminSidebar from '@/components/admin/AdminSidebar';
 
@@ -21,12 +22,12 @@ function AdminGate({ children }: { children: React.ReactNode }) {
   if (!user || !isAdmin) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[var(--color-bg)] px-4">
-        <div className="w-full max-w-sm text-center space-y-6">
-          <div className="w-16 h-16 mx-auto rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center">
-            <span className="text-3xl">{user ? '🔒' : '👤'}</span>
+        <div className="w-full max-w-sm text-center space-y-6 bg-surface border border-theme/60 rounded-[2rem] p-10 shadow-xl">
+          <div className="w-16 h-16 mx-auto rounded-2xl bg-panel border border-theme/50 flex items-center justify-center text-[var(--color-accent)]">
+            {user ? <ShieldAlert className="w-8 h-8" /> : <UserCheck className="w-8 h-8" />}
           </div>
           <div>
-            <h2 className="font-display text-xl text-[var(--color-text-primary)] mb-2">
+            <h2 className="font-display text-2xl text-[var(--color-text-primary)] mb-2">
               {user ? 'ไม่มีสิทธิ์เข้าถึง' : 'กรุณาเข้าสู่ระบบ'}
             </h2>
             <p className="text-sm text-[var(--color-text-muted)]">
@@ -37,16 +38,18 @@ function AdminGate({ children }: { children: React.ReactNode }) {
             {!user && (
               <Link
                 href="/auth/login"
-                className="px-6 py-2.5 bg-gradient-to-r from-[var(--namtan-teal)] to-[#4a9aab] text-[var(--color-text-primary)] rounded-xl text-sm font-semibold hover:opacity-90 transition-opacity"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-nf-gradient text-deep-dark rounded-2xl text-sm font-semibold hover:opacity-90 transition-opacity shadow-md"
               >
+                <LogIn className="w-4 h-4" />
                 เข้าสู่ระบบ
               </Link>
             )}
             <Link
               href="/"
-              className="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] transition-colors"
             >
-              ← กลับหน้าหลัก
+              <ArrowLeft className="w-4 h-4" />
+              กลับหน้าหลัก
             </Link>
           </div>
         </div>

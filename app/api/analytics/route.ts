@@ -13,7 +13,9 @@ export async function POST(req: NextRequest) {
 
   try {
     const { path } = await req.json();
-    if (!path) return NextResponse.json({ error: 'Missing path' }, { status: 400 });
+    if (typeof path !== 'string' || !path.trim() || path.length > 500) {
+      return NextResponse.json({ error: 'Invalid path' }, { status: 400 });
+    }
 
     // Get country from Vercel/Cloudflare headers
     const country =

@@ -10,7 +10,8 @@ export async function GET(req: NextRequest) {
   try {
     const { searchParams } = req.nextUrl;
     const type = searchParams.get('type');
-    const search = searchParams.get('search');
+    const rawSearch = searchParams.get('search');
+    const search = rawSearch ? rawSearch.replace(/[(),*%\\]/g, '').trim() : null;
     const actor = searchParams.get('actor');
     const featured = searchParams.get('featured');
     const liveDashboard = searchParams.get('show_on_live_dashboard');

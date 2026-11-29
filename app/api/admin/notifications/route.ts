@@ -1,27 +1,28 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { getAdminClient } from '@/lib/supabase';
-import { cookies } from 'next/headers';
-import * as jose from 'jose';
-
-const JWT_SECRET = process.env.ADMIN_JWT_SECRET || 'namtanfilm-admin-secret-change-this-in-production';
+import { verifyAdmin } from '@/lib/auth';
 
 type UserRow = { id: string };
 
-async function checkAdminAuth(): Promise<boolean> {
+function sanitizeNotificationLink(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
   try {
-    const token = (await cookies()).get('admin_session')?.value;
-    if (!token) return false;
-    const secret = new TextEncoder().encode(JWT_SECRET);
-    await jose.jwtVerify(token, secret);
-    return true;
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
   } catch {
-    return false;
+    return null;
   }
+  return null;
 }
 
 // GET /api/admin/notifications — fetch recent broadcast history
-export async function GET() {
-  if (!(await checkAdminAuth())) {
+export async function GET(req: NextRequest) {
+  if (!(await verifyAdmin(req))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
@@ -53,31 +54,30 @@ export async function GET() {
   }
 }
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   try {
-    // 1. Verify admin auth
-    const token = (await cookies()).get('admin_session')?.value;
-    if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    
-    try {
-      const secret = new TextEncoder().encode(JWT_SECRET);
-      await jose.jwtVerify(token, secret);
-    } catch {
-      return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
+    if (!(await verifyAdmin(req))) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { title, body, link, type } = await req.json();
+    const payload = await req.json();
+    const title = typeof payload.title === 'string' ? payload.title.trim() : '';
+    const type = typeof payload.type === 'string' ? payload.type.trim() : '';
+    const body = typeof payload.body === 'string' ? payload.body.trim() : null;
+    const link = sanitizeNotificationLink(payload.link);
+
     if (!title || !type) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    }
+    if (title.length > 200 || (body && body.length > 1000)) {
+      return NextResponse.json({ error: 'Title or body exceeds maximum length' }, { status: 400 });
     }
 
     const adminClient = getAdminClient();
 
-    // 2. Get all users
+    // Get all users
     const { data: users, error: usersErr } = await adminClient.from('users').select('id');
-    
     if (usersErr) {
-      console.warn("Could not load users table, broadcasting skipped.", usersErr);
       return NextResponse.json({ error: 'Failed to retrieve users' }, { status: 500 });
     }
 
@@ -85,22 +85,19 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: 'No users found to notify' });
     }
 
-    // 3. Prepare bulk insert
     const notifications = (users as UserRow[]).map((u) => ({
       user_id: u.id,
       type,
       title,
       body,
       link,
-      is_read: false
+      is_read: false,
     }));
 
-    // 4. Execute insert
     const { error: insertErr } = await adminClient.from('user_notifications').insert(notifications);
     if (insertErr) throw insertErr;
 
     return NextResponse.json({ success: true, count: users.length });
-
   } catch (error: unknown) {
     console.error('Broadcast Error:', error);
     const message = error instanceof Error ? error.message : 'Internal server error';

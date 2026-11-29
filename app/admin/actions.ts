@@ -16,7 +16,7 @@ export async function clearGlobalCacheAction() {
 
     // Verify admin role
     const { data: profile } = await supabase.from('users').select('role').eq('id', user.id).single();
-    if (profile?.role !== 'admin' && profile?.role !== 'superadmin') {
+    if (profile?.role !== 'admin') {
       return { success: false, error: 'Forbidden' };
     }
 
@@ -42,7 +42,7 @@ export async function revalidateTagAction(tag: string) {
     }
 
     const { data: profile } = await supabase.from('users').select('role').eq('id', user.id).single();
-    if (profile?.role !== 'admin' && profile?.role !== 'superadmin') {
+    if (profile?.role !== 'admin') {
       return { success: false, error: 'Forbidden' };
     }
 

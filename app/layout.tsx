@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Noto_Sans_Thai } from 'next/font/google';
+import { Inter, Noto_Sans_Thai, Fraunces, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/components/ui/ThemeProvider';
 import { AnalyticsTracker } from '@/components/ui/AnalyticsTracker';
@@ -19,6 +19,20 @@ const notoSansThai = Noto_Sans_Thai({
   weight: ['300', '400', '500', '600', '700'],
   display: 'swap',
   variable: '--font-noto-thai',
+});
+
+const fraunces = Fraunces({
+  subsets: ['latin'],
+  weight: ['300', '400', '600', '700', '900'],
+  display: 'swap',
+  variable: '--font-fraunces',
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700'],
+  display: 'swap',
+  variable: '--font-jakarta',
 });
 
 export const metadata: Metadata = {
@@ -90,7 +104,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="th" suppressHydrationWarning className={`${inter.variable} ${notoSansThai.variable}`}>
+    <html lang="th" suppressHydrationWarning className={`${inter.variable} ${notoSansThai.variable} ${fraunces.variable} ${plusJakarta.variable}`}>
       <head>
         {/* PWA meta tags */}
         <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.svg" />

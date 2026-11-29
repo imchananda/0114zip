@@ -1,8 +1,18 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { createServerClient } from '@supabase/ssr';
 import { rateLimitAPI, rateLimitAuth } from '@/lib/ratelimit';
 import createIntlMiddleware from 'next-intl/middleware';
 import { routing } from './i18n/routing';
+
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 const intlMiddleware = createIntlMiddleware(routing);
 
@@ -93,6 +103,31 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  // Server-side session gate for /admin routes (defense-in-depth alongside AdminGate & API verifyAdmin)
+  if (isAdminRoute && SUPABASE_URL && SUPABASE_ANON_KEY) {
+    const response = NextResponse.next();
+    const supabase = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            response.cookies.set(name, value, options);
+          });
+        },
+      },
+    });
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = '/auth/login';
+      loginUrl.searchParams.set('next', path);
+      return NextResponse.redirect(loginUrl);
+    }
+    return response;
+  }
+
   // Skip i18n + maintenance check for /admin and /api
   if (isAdminRoute || isApiRoute || path.startsWith('/auth/callback')) {
     return NextResponse.next();
@@ -106,13 +141,14 @@ export async function middleware(request: NextRequest) {
       // Allow /auth pages so admins can still log in
       const isAuthPage = path.includes('/auth/');
       if (!isAuthPage) {
+        const safeMessage = escapeHtml(message);
         return new NextResponse(
           `<!doctype html><html lang="th"><head><meta charset="utf-8"><title>กำลังปรับปรุง</title>
           <meta name="viewport" content="width=device-width,initial-scale=1">
           <style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#141413;color:#faf9f5;}
           .box{text-align:center;padding:2rem;max-width:400px;}h1{font-size:2rem;margin-bottom:1rem;}p{color:#87867f;}</style>
           </head><body><div class="box"><div style="font-size:3rem;margin-bottom:1rem">🔧</div>
-          <h1>กำลังปรับปรุง</h1><p>${message}</p></div></body></html>`,
+          <h1>กำลังปรับปรุง</h1><p>${safeMessage}</p></div></body></html>`,
           { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Retry-After': '3600' } }
         );
       }

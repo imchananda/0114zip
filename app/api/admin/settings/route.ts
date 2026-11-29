@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidateTag } from 'next/cache';
 import { getAdminClient, supabase } from '@/lib/supabase';
-import { verifyAdmin } from '@/lib/auth';
+import { getAuthUserRole } from '@/lib/auth';
 import { normalizeHomepageConfig, serializeHomepageBuilderConfig } from '@/lib/homepage-sections';
 import { normalizeHeroBannerConfig } from '@/lib/hero-banner';
 
@@ -45,8 +45,10 @@ export async function GET() {
 }
 
 export async function PUT(req: NextRequest) {
-  if (!(await verifyAdmin(req))) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  // Only full 'admin' role may modify site_settings (moderators cannot)
+  const role = await getAuthUserRole(req);
+  if (role !== 'admin') {
+    return NextResponse.json({ error: role ? 'Forbidden: Admins only' : 'Unauthorized' }, { status: role ? 403 : 401 });
   }
 
   const body = await req.json();
