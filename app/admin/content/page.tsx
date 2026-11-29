@@ -46,13 +46,17 @@ function serializeContentDate(dateInput: string): string | null {
 
 const TYPE_LABELS: Record<ContentType, string> = {
   series: '📺 Series',
+  film: '🎬 ภาพยนตร์ / Film',
   variety: '🎭 Variety',
   music: '🎵 งานเพลง',
+  commercial: '📢 โฆษณา / CF',
 };
 const TYPE_COLORS: Record<ContentType, string> = {
   series: '#4CAF50',
+  film: '#2196F3',
   variety: '#FF9800',
   music: '#E91E63',
+  commercial: '#9C27B0',
 };
 
 const PLATFORM_OPTIONS = [

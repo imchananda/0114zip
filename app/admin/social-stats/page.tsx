@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Edit2, Save, X, RefreshCw, TrendingUp, Eye, EyeOff, RotateCcw } from 'lucide-react';
 import { LoadingFallback } from '@/components/ui/LoadingFallback';
+import { SocialStatsTabs } from '@/components/admin/SocialStatsTabs';
 
 /* --- Field definitions --------------------------------------------------- */
 
@@ -203,6 +204,7 @@ export default function SocialStatsAdmin() {
   /* --- Render ------------------------------------------------------------- */
   return (
     <div className="max-w-6xl mx-auto px-6 py-8">
+      <SocialStatsTabs />
 
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-start justify-between mb-8 pb-4 border-b border-[var(--color-border)] gap-4">

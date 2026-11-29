@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { Database } from '@/lib/database.types';
+import { ADMIN_CONTENT_TYPES } from '@/lib/content-constants';
 
 import {
   mapAwardRow,
@@ -25,7 +26,7 @@ import { DEFAULT_SCHEDULE_SOURCE_TOGGLES as DEFAULT_TOGGLES } from './types';
 
 type DbClient = SupabaseClient<Database>;
 
-const WORK_TYPES = ['series', 'variety', 'music'] as const;
+const WORK_TYPES = ADMIN_CONTENT_TYPES;
 
 async function fetchLinkedContentItemIds(client: DbClient): Promise<{
   fashion: Set<string>;

@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from '@/i18n/routing';
-import { Search, Film, Tv, Star, Megaphone, Trophy, ArrowLeft, ArrowUpDown, SlidersHorizontal } from 'lucide-react';
+import { Search, Film, Tv, Star, Megaphone, Trophy, Music, Clapperboard, ArrowLeft, ArrowUpDown, SlidersHorizontal } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { Mascot } from '@/components/mascot/Mascot';
@@ -22,12 +22,15 @@ interface ContentItem {
 }
 
 const TYPE_CONFIG: Record<string, { icon: LucideIcon | null; label: string; labelTh: string }> = {
-  all:      { icon: null,      label: 'Full Archive', labelTh: 'ทั้งหมด' },
-  series:   { icon: Tv,        label: 'Series',       labelTh: 'ซีรีส์' },
-  variety:  { icon: Film,      label: 'Variety',      labelTh: 'วาไรตี้' },
-  event:    { icon: Megaphone, label: 'Events',       labelTh: 'อีเวนต์' },
-  magazine: { icon: Star,      label: 'Fashion',      labelTh: 'นิตยสาร' },
-  award:    { icon: Trophy,    label: 'Awards',       labelTh: 'รางวัล' },
+  all:        { icon: null,         label: 'Full Archive', labelTh: 'ทั้งหมด' },
+  series:     { icon: Tv,           label: 'Series',       labelTh: 'ซีรีส์' },
+  film:       { icon: Clapperboard, label: 'Film',         labelTh: 'ภาพยนตร์' },
+  variety:    { icon: Film,         label: 'Variety',      labelTh: 'วาไรตี้' },
+  music:      { icon: Music,        label: 'Music',        labelTh: 'งานเพลง' },
+  commercial: { icon: Megaphone,    label: 'Commercial',   labelTh: 'โฆษณา' },
+  event:      { icon: Megaphone,    label: 'Events',       labelTh: 'อีเวนต์' },
+  magazine:   { icon: Star,         label: 'Fashion',      labelTh: 'นิตยสาร' },
+  award:      { icon: Trophy,       label: 'Awards',       labelTh: 'รางวัล' },
 };
 
 const ACTOR_OPTIONS = [
@@ -35,6 +38,7 @@ const ACTOR_OPTIONS = [
   { value: 'both',   label: 'Together',    labelTh: 'ผลงานคู่' },
   { value: 'namtan', label: 'Namtan',      labelTh: 'น้ำตาล' },
   { value: 'film',   label: 'Film',        labelTh: 'ฟิล์ม' },
+  { value: 'luna',   label: 'Luna',        labelTh: 'ลูน่า' },
 ];
 
 type SortKey = 'year_desc' | 'year_asc' | 'name_asc' | 'name_desc';

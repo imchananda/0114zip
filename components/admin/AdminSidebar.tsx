@@ -14,8 +14,6 @@ import {
   BookOpen,
   Film,
   BarChart3,
-  TrendingUp,
-  Camera,
   Tag,
   Target,
   Gift,
@@ -43,43 +41,42 @@ type NavItem = {
   icon: ComponentType<{ className?: string }>;
   label: string;
   superOnly?: boolean;
+  matchPrefix?: boolean;
 };
 type NavGroup = { label: string; items: NavItem[] };
 
 const NAV_GROUPS: NavGroup[] = [
   {
-    label: 'ภาพรวม',
+    label: '1. ภาพรวม',
     items: [
       { href: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
     ],
   },
   {
-    label: 'จัดการข้อมูลศิลปิน',
+    label: '2. ศิลปิน & สถิติ',
     items: [
-      { href: '/admin/profile', icon: UserCircle, label: 'Profile' },
-      { href: '/admin/schedule', icon: Calendar, label: 'Schedule' },
-      { href: '/admin/content', icon: FileText, label: 'Content' },
+      { href: '/admin/profile', icon: UserCircle, label: 'Profiles (2+1)' },
+      { href: '/admin/social-stats', icon: BarChart3, label: 'Social & Stats', matchPrefix: true },
+    ],
+  },
+  {
+    label: '3. คลังผลงาน & ตารางงาน',
+    items: [
+      { href: '/admin/content', icon: FileText, label: 'Works & Series' },
+      { href: '/admin/brands', icon: Tag, label: 'Brands & CF' },
       { href: '/admin/fashion', icon: Sparkles, label: 'Fashions' },
       { href: '/admin/awards', icon: Trophy, label: 'Awards' },
       { href: '/admin/timeline', icon: BookOpen, label: 'Timeline' },
+      { href: '/admin/schedule', icon: Calendar, label: 'Schedule' },
+      { href: '/admin/media', icon: Film, label: 'Media & Tags' },
     ],
   },
   {
-    label: 'กิจกรรมแฟนคลับ',
+    label: '4. คอมมูนิตี้ & ระบบ',
     items: [
-      { href: '/admin/media', icon: Film, label: 'Media & Tags' },
-      { href: '/admin/social-stats', icon: BarChart3, label: 'Live Stats' },
-      { href: '/admin/social-stats/snapshots', icon: TrendingUp, label: 'Follower History' },
-      { href: '/admin/social-stats/ig-posts', icon: Camera, label: 'IG Posts & EMV' },
-      { href: '/admin/brands', icon: Tag, label: 'Brand Collabs' },
       { href: '/admin/challenges', icon: Target, label: 'Challenges' },
       { href: '/admin/prizes', icon: Gift, label: 'Prizes' },
       { href: '/admin/notifications', icon: Bell, label: 'Alerts' },
-    ],
-  },
-  {
-    label: 'ระบบ',
-    items: [
       { href: '/admin/hero-slides', icon: ImageIcon, label: 'Hero Banner' },
       { href: '/admin/live-dashboard', icon: Activity, label: 'Live Dashboard', superOnly: true },
       { href: '/admin/banners', icon: Palette, label: 'Banners', superOnly: true },
@@ -171,7 +168,9 @@ export default function AdminSidebar() {
               )}
               <div className="space-y-1">
                 {group.items.map((item) => {
-                  const isActive = pathname === item.href;
+                  const isActive = item.matchPrefix
+                    ? pathname.startsWith(item.href)
+                    : pathname === item.href;
                   const Icon = item.icon;
                   return (
                     <Link

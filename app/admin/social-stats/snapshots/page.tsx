@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Plus, Trash2, RefreshCw, TrendingUp } from 'lucide-react';
+import { SocialStatsTabs } from '@/components/admin/SocialStatsTabs';
 
 type Artist   = 'namtan' | 'film' | 'luna';
 type Platform = 'ig' | 'x' | 'tiktok' | 'weibo';
@@ -112,6 +113,7 @@ export default function FollowerSnapshotsPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-6 py-8">
+      <SocialStatsTabs />
 
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-start justify-between mb-8 pb-4 border-b border-[var(--color-border)] gap-4">
