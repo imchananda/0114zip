@@ -77,16 +77,28 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    if (createError) {
-      const msg = createError.message.toLowerCase().includes('already')
+    if (createError || !created.user) {
+      const msg = createError?.message.toLowerCase().includes('already')
         ? 'This username is already taken.'
-        : createError.message;
+        : createError?.message || 'Registration failed.';
       return NextResponse.json({ error: msg }, { status: 400 });
     }
 
+    // Ensure public.users has username & display_name even if DB trigger hasn't been migrated yet
+    await admin
+      .from('users')
+      .upsert(
+        {
+          id: created.user.id,
+          username,
+          display_name: displayName,
+        },
+        { onConflict: 'id' }
+      );
+
     return NextResponse.json({
       success: true,
-      userId: created.user?.id ?? null,
+      userId: created.user.id,
     });
   } catch {
     return NextResponse.json({ error: 'Registration failed.' }, { status: 500 });

@@ -57,7 +57,9 @@ export function UserMenu() {
             <p className="text-sm font-display font-medium text-primary truncate">
               {profile?.display_name || 'User'}
             </p>
-            <p className="text-[10px] text-muted truncate mt-0.5">{user.email}</p>
+            <p className="text-[10px] text-muted truncate mt-0.5">
+              {profile?.username ? `@${profile.username}` : user.email?.endsWith('@users.namtanfilm.local') ? `@${user.email.split('@')[0]}` : user.email}
+            </p>
             <div className="flex items-center gap-3 mt-2">
               <span className="text-[10px] text-film-primary font-medium tracking-wider uppercase">⭐ {profile?.points || 0} pts</span>
               <span className="text-[10px] text-muted font-medium tracking-wider uppercase">Lv.{profile?.level || 1}</span>

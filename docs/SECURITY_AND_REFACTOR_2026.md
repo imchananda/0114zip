@@ -7,8 +7,9 @@
   - Updated `handle_new_user()` to populate `username` and omit synthetic `@users.namtanfilm.local` emails from `public.users.email`.
   - Added `trg_sync_community_post_likes` trigger for atomic `community_posts.likes` updates.
 - **Authentication & Bot Protection**:
-  - Added `POST /api/auth/register` with Upstash rate limiting + Cloudflare Turnstile (`lib/turnstile.ts`) + username-only signup (synthetic internal email, `email_confirm: true`).
-  - Updated `context/AuthContext.tsx`, `app/[locale]/auth/register/page.tsx`, `app/[locale]/auth/login/page.tsx`, `messages/th.json`, and `messages/en.json` to support **Username + Password** while preserving backward-compatible Email / Google OAuth login.
+  - Added `POST /api/auth/register` with Upstash rate limiting + Cloudflare Turnstile (`lib/turnstile.ts`) + username-only signup (synthetic internal email, `email_confirm: true`, explicit `public.users` upsert).
+  - Added `POST /api/auth/login` for server-side Username/Email lookup & session cookie sync, and fixed `createSupabaseServer` `cookieStore.set` `this`-binding in `lib/supabase.ts`.
+  - Updated `context/AuthContext.tsx`, `app/[locale]/auth/register/page.tsx`, `app/[locale]/auth/login/page.tsx`, `components/auth/UserMenu.tsx`, `messages/th.json`, and `messages/en.json` to support **Username + Password** without Google OAuth or leaking synthetic emails.
   - Added `components/auth/TurnstileWidget.tsx` and updated CSP in `next.config.mjs` for `challenges.cloudflare.com`.
 - **API & Middleware Security**:
   - Replaced legacy `admin_session` JWT in `app/api/admin/notifications/route.ts` with `verifyAdmin()`.

@@ -54,10 +54,9 @@ export function createSupabaseServer(
       },
       setAll(cookiesToSet: { name: string; value: string; options?: object }[]) {
         try {
-          const setCookie = cookieStore.set;
-          if (typeof setCookie !== 'function') return;
+          if (typeof cookieStore.set !== 'function') return;
           cookiesToSet.forEach(({ name, value, options }) =>
-            setCookie(name, value, options)
+            cookieStore.set!(name, value, options)
           );
         } catch {}
       },

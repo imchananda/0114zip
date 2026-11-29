@@ -6,7 +6,8 @@ import type { AuthChangeEvent, Session, Subscription, User } from '@supabase/sup
 
 interface UserProfile {
   id: string;
-  email: string;
+  email: string | null;
+  username: string | null;
   display_name: string;
   avatar_url: string | null;
   banner_url: string | null;
@@ -163,12 +164,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = async (identifier: string, password: string) => {
-    const trimmed = identifier.trim();
-    const email = trimmed.includes('@')
-      ? trimmed
-      : `${trimmed.toLowerCase()}@users.namtanfilm.local`;
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return { error: error?.message ?? null };
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier: identifier.trim(), password }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { error: (data as { error?: string }).error || 'Invalid username or password' };
+    }
+    // Sync browser Supabase client session from cookies set by the server
+    const { data: { user: verifiedUser } } = await supabase.auth.getUser();
+    setUser(verifiedUser ?? null);
+    if (verifiedUser) {
+      await fetchProfile(verifiedUser.id);
+    }
+    return { error: null };
   };
 
   const signUp = async (
