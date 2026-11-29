@@ -6,7 +6,7 @@ import type { AuthChangeEvent, Session, Subscription, User } from '@supabase/sup
 
 interface UserProfile {
   id: string;
-  email: string | null;
+  email?: string | null;
   username: string | null;
   display_name: string;
   avatar_url: string | null;
@@ -40,7 +40,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const fetchProfile = async (userId: string, retries = 3, delay = 1000) => {
     try {
-      const { data, error } = await supabase.from('users').select('*').eq('id', userId).single();
+      const { data, error } = await supabase
+        .from('users')
+        .select('id, username, display_name, avatar_url, banner_url, role, points, level, badges, bio, fandom_since, created_at')
+        .eq('id', userId)
+        .single();
       
       if (error) {
         // Handle transient connection errors (e.g., Supabase instance waking up or proxy timeouts)
