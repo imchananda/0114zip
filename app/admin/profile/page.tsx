@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 
 interface ActorProfile {
-  id: string; // 'namtan' | 'film' | 'luna'
+  id: string; // 'namtan' | 'film' | 'lunar'
   nickname: string;
   nickname_th: string;
   full_name: string;
@@ -79,8 +79,8 @@ const DEFAULT_PROFILES: ActorProfile[] = [
     facebook: '',
   },
   {
-    id: 'luna',
-    nickname: 'Luna',
+    id: 'lunar',
+    nickname: 'Lunar',
     nickname_th: 'ลูน่า',
     full_name: 'Lunar Official Mascot',
     full_name_th: 'ลูน่า (มาสคอตประจำด้อม Lunar)',

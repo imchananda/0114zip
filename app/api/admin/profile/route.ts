@@ -71,8 +71,8 @@ export async function POST(req: NextRequest) {
     const artistId = formData.get('artistId') as string | null;
 
     if (!file) return NextResponse.json({ error: 'No file provided' }, { status: 400 });
-    if (!artistId || (artistId !== 'namtan' && artistId !== 'film' && artistId !== 'luna')) {
-      return NextResponse.json({ error: 'Invalid artistId. Expected "namtan", "film", or "luna"' }, { status: 400 });
+    if (!artistId || (artistId !== 'namtan' && artistId !== 'film' && artistId !== 'lunar')) {
+      return NextResponse.json({ error: 'Invalid artistId. Expected "namtan", "film", or "lunar"' }, { status: 400 });
     }
 
     // Validate size (Max 5MB)
