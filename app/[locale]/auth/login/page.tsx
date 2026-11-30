@@ -30,8 +30,8 @@ export default function LoginPage() {
       if (result.error) {
         setError(result.error);
       } else {
-        window.location.assign('/');
-        return;
+        router.push('/');
+        router.refresh();
       }
     } catch {
       setError('Login failed. Please try again.');

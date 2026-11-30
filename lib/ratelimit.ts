@@ -31,22 +31,29 @@ const fallbackResult = (): RateLimitResult => ({
   reset: Date.now() + 10000,
 });
 
+let redisCooldownUntil = 0;
+
 function withFailOpen(limiter: Ratelimit | null, label: string): LimiterLike {
   if (!limiter) {
     return { limit: async () => fallbackResult() };
   }
   return {
     limit: async (identifier: string) => {
+      if (Date.now() < redisCooldownUntil) {
+        return fallbackResult();
+      }
       try {
         const timeoutPromise = new Promise<RateLimitResult>((resolve) =>
           setTimeout(() => {
-            console.warn(`[RateLimit:${label}] Redis timed out (>2s), failing open.`);
+            redisCooldownUntil = Date.now() + 60_000;
+            console.warn(`[RateLimit:${label}] Redis timed out (>1s), failing open for 60s.`);
             resolve(fallbackResult());
-          }, 2000)
+          }, 1000)
         );
         return await Promise.race([limiter.limit(identifier), timeoutPromise]);
       } catch (err) {
-        console.warn(`[RateLimit:${label}] Redis unreachable, failing open:`, err instanceof Error ? err.message : err);
+        redisCooldownUntil = Date.now() + 60_000;
+        console.warn(`[RateLimit:${label}] Redis unreachable, failing open for 60s:`, err instanceof Error ? err.message : err);
         return fallbackResult();
       }
     },
