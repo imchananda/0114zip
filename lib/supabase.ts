@@ -15,6 +15,9 @@ type CookieStore = {
 let _supabase: SupabaseClient | null = null;
 export const supabase = new Proxy({} as SupabaseClient, {
   get(_target, prop, receiver) {
+    if (typeof window !== 'undefined') {
+      return Reflect.get(createSupabaseBrowser(), prop, receiver);
+    }
     if (!_supabase) {
       _supabase = createClient<Database>(supabaseUrl, supabaseAnonKey);
     }

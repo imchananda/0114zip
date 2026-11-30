@@ -174,6 +174,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ identifier: identifier.trim(), password }),
+        signal: AbortSignal.timeout(10000),
       });
       const data = (await res.json().catch(() => ({}))) as {
         error?: string;
@@ -184,20 +185,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       if (data.session?.access_token && data.session?.refresh_token) {
-        const { data: sessionData } = await supabase.auth.setSession({
+        const sessionPromise = supabase.auth.setSession({
           access_token: data.session.access_token,
           refresh_token: data.session.refresh_token,
         });
-        const activeUser = sessionData.user ?? null;
-        setUser(activeUser);
-        if (activeUser) {
-          void fetchProfile(activeUser.id);
-        }
-      } else {
-        const { data: { user: verifiedUser } } = await supabase.auth.getUser();
-        setUser(verifiedUser ?? null);
-        if (verifiedUser) {
-          void fetchProfile(verifiedUser.id);
+        const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500));
+        const resSession = await Promise.race([sessionPromise, timeoutPromise]);
+        if (resSession && 'data' in resSession && resSession.data.user) {
+          setUser(resSession.data.user);
+          void fetchProfile(resSession.data.user.id);
         }
       }
       return { error: null };
