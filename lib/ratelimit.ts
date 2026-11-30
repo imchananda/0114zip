@@ -38,7 +38,13 @@ function withFailOpen(limiter: Ratelimit | null, label: string): LimiterLike {
   return {
     limit: async (identifier: string) => {
       try {
-        return await limiter.limit(identifier);
+        const timeoutPromise = new Promise<RateLimitResult>((resolve) =>
+          setTimeout(() => {
+            console.warn(`[RateLimit:${label}] Redis timed out (>2s), failing open.`);
+            resolve(fallbackResult());
+          }, 2000)
+        );
+        return await Promise.race([limiter.limit(identifier), timeoutPromise]);
       } catch (err) {
         console.warn(`[RateLimit:${label}] Redis unreachable, failing open:`, err instanceof Error ? err.message : err);
         return fallbackResult();

@@ -169,22 +169,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = async (identifier: string, password: string) => {
-    const res = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ identifier: identifier.trim(), password }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      return { error: (data as { error?: string }).error || 'Invalid username or password' };
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: identifier.trim(), password }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        session?: { access_token: string; refresh_token: string } | null;
+      };
+      if (!res.ok) {
+        return { error: data.error || 'Invalid username or password' };
+      }
+
+      if (data.session?.access_token && data.session?.refresh_token) {
+        const { data: sessionData } = await supabase.auth.setSession({
+          access_token: data.session.access_token,
+          refresh_token: data.session.refresh_token,
+        });
+        const activeUser = sessionData.user ?? null;
+        setUser(activeUser);
+        if (activeUser) {
+          void fetchProfile(activeUser.id);
+        }
+      } else {
+        const { data: { user: verifiedUser } } = await supabase.auth.getUser();
+        setUser(verifiedUser ?? null);
+        if (verifiedUser) {
+          void fetchProfile(verifiedUser.id);
+        }
+      }
+      return { error: null };
+    } catch (err) {
+      return { error: err instanceof Error ? err.message : 'Login failed. Please try again.' };
     }
-    // Sync browser Supabase client session from cookies set by the server
-    const { data: { user: verifiedUser } } = await supabase.auth.getUser();
-    setUser(verifiedUser ?? null);
-    if (verifiedUser) {
-      await fetchProfile(verifiedUser.id);
-    }
-    return { error: null };
   };
 
   const signUp = async (

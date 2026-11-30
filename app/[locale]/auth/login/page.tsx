@@ -25,14 +25,19 @@ export default function LoginPage() {
     setLoading(true);
     setError('');
 
-    const result = await signIn(email, password);
-    if (result.error) {
-      setError(result.error);
-    } else {
-      router.push('/');
-      router.refresh();
+    try {
+      const result = await signIn(email, password);
+      if (result.error) {
+        setError(result.error);
+      } else {
+        router.push('/');
+        router.refresh();
+      }
+    } catch {
+      setError('Login failed. Please try again.');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   return (

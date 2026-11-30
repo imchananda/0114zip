@@ -59,6 +59,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       userId: data.user.id,
+      session: data.session
+        ? {
+            access_token: data.session.access_token,
+            refresh_token: data.session.refresh_token,
+          }
+        : null,
     });
   } catch (err) {
     console.error('[Auth/Login] Unexpected error:', err);

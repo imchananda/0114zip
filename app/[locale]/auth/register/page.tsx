@@ -38,17 +38,22 @@ export default function RegisterPage() {
     setLoading(true);
     setError('');
 
-    const result = await signUp(username.trim(), password, displayName.trim(), turnstileToken);
-    if (result.error) {
-      setError(result.error);
-    } else {
-      setSuccess(true);
-      setTimeout(() => {
-        router.push('/');
-        router.refresh();
-      }, 2500);
+    try {
+      const result = await signUp(username.trim(), password, displayName.trim(), turnstileToken);
+      if (result.error) {
+        setError(result.error);
+      } else {
+        setSuccess(true);
+        setTimeout(() => {
+          router.push('/');
+          router.refresh();
+        }, 2500);
+      }
+    } catch {
+      setError('Registration failed. Please try again.');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   if (success) {
