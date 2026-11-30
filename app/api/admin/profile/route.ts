@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { getAdminClient, supabase } from '@/lib/supabase';
 import { verifyAdmin } from '@/lib/auth';
 import { detectImageFromBuffer } from '@/lib/upload-validation';
@@ -50,6 +51,8 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
+    revalidateTag('artist_profiles', 'max');
+
     return NextResponse.json(data);
   } catch (err: unknown) {
     return NextResponse.json({ error: (err as Error).message || 'Database update failed' }, { status: 500 });
@@ -68,8 +71,8 @@ export async function POST(req: NextRequest) {
     const artistId = formData.get('artistId') as string | null;
 
     if (!file) return NextResponse.json({ error: 'No file provided' }, { status: 400 });
-    if (!artistId || (artistId !== 'namtan' && artistId !== 'film')) {
-      return NextResponse.json({ error: 'Invalid artistId. Expected "namtan" or "film"' }, { status: 400 });
+    if (!artistId || (artistId !== 'namtan' && artistId !== 'film' && artistId !== 'luna')) {
+      return NextResponse.json({ error: 'Invalid artistId. Expected "namtan", "film", or "luna"' }, { status: 400 });
     }
 
     // Validate size (Max 5MB)
