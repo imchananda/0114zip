@@ -54,6 +54,16 @@ const GROUP_LABELS: Record<RouteGroup, string> = {
   admin_api: 'Admin APIs',
 };
 
+async function runGetProbe(path: string): Promise<ProbeResult> {
+  const start = performance.now();
+  try {
+    const res = await fetch(path, { method: 'GET', cache: 'no-store' });
+    return { status: res.status, ok: res.ok, latencyMs: Math.round(performance.now() - start) };
+  } catch {
+    return { status: 0, ok: false, latencyMs: Math.round(performance.now() - start) };
+  }
+}
+
 export default function AdminMonitorPage() {
   const [activeTab, setActiveTab] = useState<TabKey>('health');
   const [monitor, setMonitor] = useState<MonitorResponse | null>(null);
@@ -88,20 +98,11 @@ export default function AdminMonitorPage() {
 
   const probeOne = async (item: InventoryItem) => {
     if (!item.testableGet) return;
-    const start = performance.now();
-    try {
-      const res = await fetch(item.path, { method: 'GET', cache: 'no-store' });
-      const latencyMs = Math.round(performance.now() - start);
-      setProbes((prev) => ({
-        ...prev,
-        [item.path]: { status: res.status, ok: res.ok, latencyMs },
-      }));
-    } catch {
-      setProbes((prev) => ({
-        ...prev,
-        [item.path]: { status: 0, ok: false, latencyMs: Math.round(performance.now() - start) },
-      }));
-    }
+    const result = await runGetProbe(item.path);
+    setProbes((prev) => ({
+      ...prev,
+      [item.path]: result,
+    }));
   };
 
   const probeFiltered = async () => {
