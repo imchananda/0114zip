@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useTransition, useMemo } from 'react';
 import Link from 'next/link';
+import { Sparkles, CheckSquare } from 'lucide-react';
 import { Reorder } from 'framer-motion';
 import { clearGlobalCacheAction } from '@/app/admin/actions';
 import {
@@ -162,6 +163,36 @@ export default function HomepageBuilderPage() {
     }));
   };
 
+  const applyStarterPreset = () => {
+    const starterEnabled = new Set<HomepageSectionId>([
+      'about',
+      'profile',
+      'content',
+      'brands',
+      'schedule',
+      'timeline',
+      'floatingArtistSelector',
+      'scrollToTop',
+    ]);
+    setSections((prev) => {
+      const next = { ...prev };
+      (Object.keys(next) as HomepageSectionId[]).forEach((key) => {
+        next[key] = { ...next[key], enabled: starterEnabled.has(key) };
+      });
+      return next;
+    });
+  };
+
+  const enableAllSections = () => {
+    setSections((prev) => {
+      const next = { ...prev };
+      (Object.keys(next) as HomepageSectionId[]).forEach((key) => {
+        next[key] = { ...next[key], enabled: true };
+      });
+      return next;
+    });
+  };
+
   const updateVisual = (key: HomepageSectionId, field: string, value: string | number) => {
     setSections(s => ({
       ...s,
@@ -306,13 +337,32 @@ export default function HomepageBuilderPage() {
       />
 
       <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] p-6 mb-6">
-        <div className="flex items-center justify-between mb-1">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
           <h2 className="font-display text-lg font-normal text-[var(--color-text-primary)]">
             📐 จัดลำดับ Section
           </h2>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--color-text-muted)] bg-[var(--color-panel)] px-3 py-1 rounded-full">
-            {orderableSections.filter(([,c]) => c.enabled).length} / {orderableSections.length} เปิด
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={applyStarterPreset}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-namtan-primary/15 border border-namtan-primary/30 text-xs font-medium text-[var(--color-text-primary)] hover:bg-namtan-primary/25 transition-colors"
+              title="เปิดเฉพาะ 6 Section หลัก (About, Profile, Works, Brands, Schedule, Timeline)"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-namtan-primary" />
+              <span>ชุดเริ่มต้น (6 หมวดหลัก)</span>
+            </button>
+            <button
+              type="button"
+              onClick={enableAllSections}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--color-panel)] border border-[var(--color-border)] text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] transition-colors"
+            >
+              <CheckSquare className="w-3.5 h-3.5" />
+              <span>เปิดทั้งหมด</span>
+            </button>
+            <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--color-text-muted)] bg-[var(--color-panel)] px-3 py-1 rounded-full">
+              {orderableSections.filter(([,c]) => c.enabled).length} / {orderableSections.length} เปิด
+            </span>
+          </div>
         </div>
         <p className="text-[11px] text-[var(--color-text-muted)] mb-5">
           ลากเพื่อสลับตำแหน่ง · กดเพื่อเปิด/ปิด · กด ⚙️ เพื่อปรับ motion / theme / visual
