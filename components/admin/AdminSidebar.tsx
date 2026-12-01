@@ -85,6 +85,7 @@ const NAV_GROUPS: NavGroup[] = [
       { href: '/admin/homepage-builder', icon: LayoutGrid, label: 'Page Builder', superOnly: true },
       { href: '/admin/users', icon: Users, label: 'Users', superOnly: true },
       { href: '/admin/settings', icon: Settings, label: 'Settings', superOnly: true },
+      { href: '/admin/monitor', icon: Activity, label: 'System Monitor', superOnly: true },
     ],
   },
 ];
