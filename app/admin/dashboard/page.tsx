@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import type { ComponentType } from 'react';
 import Link from 'next/link';
-import { Eye, FileText, Image as ImageIcon, BarChart3, ArrowRight, TrendingUp, Globe2, Layers } from 'lucide-react';
+import { Eye, FileText, Image as ImageIcon, BarChart3, ArrowRight, TrendingUp, Globe2, Layers, AlertCircle, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface Analytics {
@@ -21,10 +21,6 @@ interface ContentCount {
   event: number;
   magazine: number;
   award: number;
-}
-
-function isContentType(value: unknown): value is keyof Omit<ContentCount, 'total'> {
-  return value === 'series' || value === 'variety' || value === 'event' || value === 'magazine' || value === 'award';
 }
 
 interface SocialStat {
@@ -50,55 +46,88 @@ export default function AdminDashboard() {
   const [galleryCount, setGalleryCount] = useState<number | null>(null);
   const [days, setDays] = useState(7);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+
+  const loadDashboard = useCallback(async () => {
+    setLoading(true);
+    setLoadError(false);
+    const [analyticsRes, contentRes, socialRes, mediaRes] = await Promise.allSettled([
+      fetch(`/api/admin/analytics?days=${days}`),
+      fetch('/api/admin/content?summary=true'),
+      fetch('/api/social-stats'),
+      fetch('/api/media'),
+    ]);
+
+    const allFailed =
+      analyticsRes.status === 'rejected' &&
+      contentRes.status === 'rejected' &&
+      socialRes.status === 'rejected' &&
+      mediaRes.status === 'rejected';
+    if (allFailed) {
+      setLoadError(true);
+      setLoading(false);
+      return;
+    }
+
+    try {
+      if (analyticsRes.status === 'fulfilled' && analyticsRes.value.ok) {
+        setAnalytics(await analyticsRes.value.json());
+      }
+    } catch {}
+
+    try {
+      if (contentRes.status === 'fulfilled' && contentRes.value.ok) {
+        const summary = await contentRes.value.json();
+        if (summary && typeof summary.total === 'number') {
+          setContent({
+            total: summary.total,
+            series: summary.series ?? 0,
+            variety: summary.variety ?? 0,
+            event: summary.event ?? 0,
+            magazine: summary.magazine ?? 0,
+            award: summary.award ?? 0,
+          });
+        }
+      }
+    } catch {}
+
+    try {
+      if (socialRes.status === 'fulfilled' && socialRes.value.ok) {
+        const data = await socialRes.value.json();
+        if (Array.isArray(data)) setSocialStats(data);
+      }
+    } catch {}
+
+    try {
+      if (mediaRes.status === 'fulfilled' && mediaRes.value.ok) {
+        const data = await mediaRes.value.json();
+        if (Array.isArray(data)) setGalleryCount(data.length);
+      }
+    } catch {}
+
+    setLoading(false);
+  }, [days]);
 
   useEffect(() => {
-    const load = async () => {
-      const [analyticsRes, contentRes, socialRes, mediaRes] = await Promise.allSettled([
-        fetch(`/api/admin/analytics?days=${days}`),
-        fetch('/api/admin/content'),
-        fetch('/api/social-stats'),
-        fetch('/api/media'),
-      ]);
+    const id = window.setTimeout(() => { void loadDashboard(); }, 0);
+    return () => window.clearTimeout(id);
+  }, [loadDashboard]);
 
-      try {
-        if (analyticsRes.status === 'fulfilled' && analyticsRes.value.ok) {
-          setAnalytics(await analyticsRes.value.json());
-        }
-      } catch {}
-
-      try {
-        if (contentRes.status === 'fulfilled' && contentRes.value.ok) {
-          const contentData = await contentRes.value.json();
-          if (Array.isArray(contentData)) {
-            const counts: ContentCount = { total: contentData.length, series: 0, variety: 0, event: 0, magazine: 0, award: 0 };
-            contentData.forEach((item) => {
-              const t = typeof item === 'object' && item && 'content_type' in item ? item.content_type : undefined;
-              if (isContentType(t)) counts[t]++;
-            });
-            setContent(counts);
-          }
-        }
-      } catch {}
-
-      try {
-        if (socialRes.status === 'fulfilled' && socialRes.value.ok) {
-          const data = await socialRes.value.json();
-          if (Array.isArray(data)) setSocialStats(data);
-        }
-      } catch {}
-
-      try {
-        if (mediaRes.status === 'fulfilled' && mediaRes.value.ok) {
-          const data = await mediaRes.value.json();
-          if (Array.isArray(data)) setGalleryCount(data.length);
-        }
-      } catch {}
-
-      setLoading(false);
-    };
-
-    load();
-  }, [days]);
+  if (loadError) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[70vh] gap-4 px-6 text-center">
+        <AlertCircle className="w-10 h-10 text-red-400" />
+        <p className="text-sm text-primary">ไม่สามารถโหลดข้อมูล Dashboard ได้</p>
+        <button
+          type="button"
+          onClick={() => void loadDashboard()}
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-namtan-primary text-deep-dark text-xs font-semibold hover:opacity-90 transition-opacity"
+        >
+          <RefreshCw className="w-3.5 h-3.5" /> ลองใหม่อีกครั้ง
+        </button>
+      </div>
+    );
+  }
 
   if (loading) {
     return (

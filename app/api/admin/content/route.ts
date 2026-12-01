@@ -29,10 +29,31 @@ function rejectLegacyContentBody(body: Record<string, unknown>): NextResponse | 
   return null;
 }
 
-// GET /api/admin/content?type=series
+// GET /api/admin/content?type=series&summary=true
 export async function GET(req: NextRequest) {
   const isAdmin = await verifyAdmin(req);
   const client = isAdmin ? getAdminClient() : supabase;
+
+  const summary = req.nextUrl.searchParams.get('summary') === 'true';
+  if (summary) {
+    let summaryQuery = client
+      .from('content_items')
+      .select('content_type')
+      .not('content_type', 'in', `(${LEGACY_CONTENT_TYPES.join(',')})`);
+    if (!isAdmin) summaryQuery = summaryQuery.eq('visible', true);
+
+    const { data, error } = await summaryQuery;
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+    const counts: Record<string, number> = { total: 0, series: 0, film: 0, variety: 0, music: 0, commercial: 0 };
+    for (const row of data ?? []) {
+      counts.total++;
+      if (row.content_type && row.content_type in counts) {
+        counts[row.content_type]++;
+      }
+    }
+    return NextResponse.json(counts);
+  }
 
   const type = req.nextUrl.searchParams.get('type');
   const legacyReject = rejectLegacyContentType(type);

@@ -38,6 +38,7 @@ async function getMaintenanceSettings(): Promise<{ enabled: boolean; message: st
           Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
         },
         next: { revalidate: 300 },
+        signal: AbortSignal.timeout(1500),
       }
     );
     if (res.ok) {
