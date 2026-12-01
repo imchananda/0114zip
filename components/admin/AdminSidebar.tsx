@@ -72,17 +72,27 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: '4. คอมมูนิตี้ & ระบบ',
+    label: '4. คอมมูนิตี้',
     items: [
       { href: '/admin/challenges', icon: Target, label: 'Challenges' },
       { href: '/admin/prizes', icon: Gift, label: 'Prizes' },
       { href: '/admin/notifications', icon: Bell, label: 'Alerts' },
+    ],
+  },
+  {
+    label: '5. ตกแต่งหน้าเว็บ',
+    items: [
+      { href: '/admin/homepage-builder', icon: LayoutGrid, label: 'Page Builder', superOnly: true },
       { href: '/admin/hero-slides', icon: ImageIcon, label: 'Hero Banner' },
       { href: '/admin/live-dashboard', icon: Activity, label: 'Live Dashboard', superOnly: true },
       { href: '/admin/banners', icon: Palette, label: 'Banners', superOnly: true },
       { href: '/admin/footer', icon: PanelBottom, label: 'Footer', superOnly: true },
       { href: '/admin/floating-artist-selector', icon: Theater, label: 'Floating Artist', superOnly: true },
-      { href: '/admin/homepage-builder', icon: LayoutGrid, label: 'Page Builder', superOnly: true },
+    ],
+  },
+  {
+    label: '6. ระบบ & ความปลอดภัย',
+    items: [
       { href: '/admin/users', icon: Users, label: 'Users', superOnly: true },
       { href: '/admin/settings', icon: Settings, label: 'Settings', superOnly: true },
       { href: '/admin/monitor', icon: Activity, label: 'System Monitor', superOnly: true },
@@ -159,11 +169,11 @@ export default function AdminSidebar() {
         </div>
 
         {/* Navigation links */}
-        <nav aria-label="Admin navigation" className="flex-1 overflow-y-auto py-6 px-3 space-y-7 scrollbar-hide">
-          {filteredGroups.map((group) => (
-            <div key={group.label} className="space-y-2">
+        <nav aria-label="Admin navigation" className="flex-1 overflow-y-auto py-6 px-3 space-y-6 scrollbar-hide">
+          {filteredGroups.map((group, idx) => (
+            <div key={group.label} className={`space-y-2 ${idx > 0 ? 'pt-4 border-t border-theme/30' : ''}`}>
               {!collapsed && (
-                <p className="px-4 text-[10px] font-bold uppercase tracking-[0.25em] text-muted opacity-50">
+                <p className="px-3.5 text-[10px] font-bold uppercase tracking-[0.2em] text-muted opacity-75">
                   {group.label}
                 </p>
               )}
