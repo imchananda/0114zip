@@ -146,7 +146,8 @@ export default function AdminProfilePage() {
         setEditingId(null);
         setSaveNotice({ type: 'success', text: 'บันทึกข้อมูลเรียบร้อยแล้ว!' });
       } else {
-        setSaveNotice({ type: 'error', text: 'เกิดข้อผิดพลาดในการบันทึก' });
+        const errBody = (await res.json().catch(() => ({}))) as { error?: string };
+        setSaveNotice({ type: 'error', text: errBody.error || `เกิดข้อผิดพลาดในการบันทึก (${res.status})` });
       }
     } catch {
       setSaveNotice({ type: 'error', text: 'เกิดข้อผิดพลาดในการเชื่อมต่อ' });
@@ -339,8 +340,8 @@ function EditProfileModal({
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      setUploadMsg('ไฟล์ต้องมีขนาดไม่เกิน 5 MB');
+    if (file.size > 4 * 1024 * 1024) {
+      setUploadMsg('ไฟล์ต้องมีขนาดไม่เกิน 4 MB');
       return;
     }
     if (previewUrl) URL.revokeObjectURL(previewUrl);
@@ -368,8 +369,15 @@ function EditProfileModal({
       });
 
       if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.error || 'อัปโหลดรูปภาพล้มเหลว');
+        const errText = await res.text();
+        let errMessage = `อัปโหลดรูปภาพล้มเหลว (${res.status})`;
+        try {
+          const parsed = JSON.parse(errText) as { error?: string };
+          if (parsed.error) errMessage = parsed.error;
+        } catch {
+          if (res.status === 413) errMessage = 'ไฟล์ใหญ่เกินขีดจำกัดเซิร์ฟเวอร์ (สูงสุด 4 MB)';
+        }
+        throw new Error(errMessage);
       }
 
       const result = await res.json();
@@ -424,7 +432,7 @@ function EditProfileModal({
             <div className="flex flex-col gap-2">
               <input
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp,image/gif"
                 ref={photoInputRef}
                 onChange={handlePhotoChange}
                 className="hidden"
@@ -448,7 +456,7 @@ function EditProfileModal({
                   <span>ลบรูปปัจจุบัน (กดบันทึกเพื่อยืนยัน)</span>
                 </button>
               )}
-              <p className="text-xs text-muted">แนะนำสัดส่วน 3:4 · ไม่เกิน 5 MB</p>
+              <p className="text-xs text-muted">รองรับ JPG, PNG, WebP, GIF · สัดส่วน 3:4 · ไม่เกิน 4 MB</p>
               {uploadMsg && <p className="text-xs text-red-400">{uploadMsg}</p>}
             </div>
           </div>

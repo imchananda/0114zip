@@ -75,15 +75,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid artistId. Expected "namtan", "film", or "lunar"' }, { status: 400 });
     }
 
-    // Validate size (Max 5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      return NextResponse.json({ error: 'File too large (max 5MB)' }, { status: 400 });
+    // Validate size (Max 4MB to stay safely within Vercel Serverless payload limits)
+    if (file.size > 4 * 1024 * 1024) {
+      return NextResponse.json({ error: 'ไฟล์มีขนาดใหญ่เกิน 4 MB กรุณาย่อรูปก่อนอัปโหลด' }, { status: 400 });
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
     const detected = detectImageFromBuffer(buffer);
     if (!detected) {
-      return NextResponse.json({ error: 'Invalid image signature. Allowed: jpg, png, webp, gif' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'รองรับเฉพาะไฟล์ JPG, PNG, WebP หรือ GIF เท่านั้น (ไม่รองรับ HEIC/AVIF/SVG)' },
+        { status: 400 }
+      );
     }
 
     const admin = getAdminClient();
@@ -91,12 +94,22 @@ export async function POST(req: NextRequest) {
     const filePath = `artists/${artistId}/profile_main.${detected.ext}`;
 
     // Upload to 'profiles' bucket with upsert enabled to overwrite previous images
-    const { error: uploadError } = await admin.storage
+    let { error: uploadError } = await admin.storage
       .from('profiles')
       .upload(filePath, buffer, {
         contentType: detected.mime,
         upsert: true,
       });
+
+    // Auto-create 'profiles' bucket if missing
+    if (uploadError && uploadError.message.toLowerCase().includes('bucket')) {
+      await admin.storage.createBucket('profiles', { public: true });
+      const retry = await admin.storage.from('profiles').upload(filePath, buffer, {
+        contentType: detected.mime,
+        upsert: true,
+      });
+      uploadError = retry.error;
+    }
 
     if (uploadError) {
       return NextResponse.json({ error: uploadError.message }, { status: 500 });
@@ -105,7 +118,7 @@ export async function POST(req: NextRequest) {
     const { data: urlData } = admin.storage.from('profiles').getPublicUrl(filePath);
 
     return NextResponse.json({
-      url: urlData.publicUrl,
+      url: `${urlData.publicUrl}?v=${Date.now()}`,
       path: filePath,
     });
   } catch (err: unknown) {
