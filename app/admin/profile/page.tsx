@@ -132,7 +132,7 @@ export default function AdminProfilePage() {
       .catch(console.error);
   }, []);
 
-  const handleSave = async (updated: ActorProfile) => {
+  const handleSave = async (updated: ActorProfile): Promise<string | null> => {
     setSaving(true);
     try {
       const res = await fetch('/api/admin/profile', {
@@ -145,15 +145,20 @@ export default function AdminProfilePage() {
         setProfiles((prev) => prev.map((p) => (p.id === saved.id ? { ...p, ...saved } : p)));
         setEditingId(null);
         setSaveNotice({ type: 'success', text: 'บันทึกข้อมูลเรียบร้อยแล้ว!' });
+        return null;
       } else {
         const errBody = (await res.json().catch(() => ({}))) as { error?: string };
-        setSaveNotice({ type: 'error', text: errBody.error || `เกิดข้อผิดพลาดในการบันทึก (${res.status})` });
+        const errMsg = errBody.error || `เกิดข้อผิดพลาดในการบันทึก (${res.status})`;
+        setSaveNotice({ type: 'error', text: errMsg });
+        return errMsg;
       }
     } catch {
-      setSaveNotice({ type: 'error', text: 'เกิดข้อผิดพลาดในการเชื่อมต่อ' });
+      const errMsg = 'เกิดข้อผิดพลาดในการเชื่อมต่อ';
+      setSaveNotice({ type: 'error', text: errMsg });
+      return errMsg;
     } finally {
       setSaving(false);
-      setTimeout(() => setSaveNotice(null), 3500);
+      setTimeout(() => setSaveNotice(null), 4000);
     }
   };
 
@@ -216,6 +221,7 @@ export default function AdminProfilePage() {
                         alt={profile.nickname}
                         width={56}
                         height={56}
+                        unoptimized
                         className="w-full h-full object-cover"
                       />
                     ) : (
@@ -313,7 +319,7 @@ function EditProfileModal({
 }: {
   profile: ActorProfile;
   onClose: () => void;
-  onSave: (p: ActorProfile) => void;
+  onSave: (p: ActorProfile) => Promise<string | null>;
   saving: boolean;
 }) {
   const [form, setForm] = useState({ ...profile });
@@ -351,12 +357,13 @@ function EditProfileModal({
   };
 
   const handleSave = async () => {
+    setUploadMsg('');
     if (!photoFile) {
-      onSave(form);
+      const saveErr = await onSave(form);
+      if (saveErr) setUploadMsg(saveErr);
       return;
     }
     setUploading(true);
-    setUploadMsg('');
 
     try {
       const formData = new FormData();
@@ -382,7 +389,8 @@ function EditProfileModal({
 
       const result = await res.json();
       setUploading(false);
-      onSave({ ...form, photo_url: result.url });
+      const saveErr = await onSave({ ...form, photo_url: result.url });
+      if (saveErr) setUploadMsg(saveErr);
     } catch (err: unknown) {
       setUploadMsg((err instanceof Error ? err.message : 'Error') || 'เกิดข้อผิดพลาดในการอัปโหลด');
       setUploading(false);
@@ -421,9 +429,9 @@ function EditProfileModal({
           <div className="flex items-center gap-5">
             <div className="w-24 h-24 rounded-xl overflow-hidden shrink-0 border-2 border-[var(--color-border)] bg-black/20 flex items-center justify-center">
               {previewUrl ? (
-                <Image src={previewUrl} alt="preview" width={96} height={96} className="w-full h-full object-cover object-top" />
+                <Image src={previewUrl} alt="preview" width={96} height={96} unoptimized className="w-full h-full object-cover object-top" />
               ) : form.photo_url ? (
-                <Image src={form.photo_url} alt={form.nickname} width={96} height={96} className="w-full h-full object-cover object-top" />
+                <Image src={form.photo_url} alt={form.nickname} width={96} height={96} unoptimized className="w-full h-full object-cover object-top" />
               ) : (
                 <Sparkles className="w-7 h-7 text-muted" />
               )}
